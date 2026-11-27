@@ -1,0 +1,11 @@
+experiment=CH-1b
+tag=qwen3b
+model_id=Qwen/Qwen2.5-3B
+elapsed_sec=279.91
+CH1B_EMPTY_CLEAN_ALL=True
+CH1B_MODEL_VERDICT=PARTIAL
+mid_cayley: empty_clean=True fixes=True ret=False dark_sel=True net=12 ret_acc=0.96667 wt_kl=0.009341 wt_top1=0.94931
+mid_lora: empty_clean=True fixes=True ret=False dark_sel=True net=12 ret_acc=0.96667 wt_kl=0.005305 wt_top1=0.9603
+late_cayley: empty_clean=True fixes=True ret=False dark_sel=True net=21 ret_acc=0.93 wt_kl=0.007295 wt_top1=0.9585
+late_lora: empty_clean=True fixes=True ret=False dark_sel=True net=20 ret_acc=0.92 wt_kl=0.005472 wt_top1=0.96473
+ALL_DONE

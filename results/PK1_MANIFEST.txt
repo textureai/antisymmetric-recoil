@@ -1,0 +1,6 @@
+experiment=PK-1
+elapsed_sec=940.66
+PK1_REPLICATION=False
+PK1_SHELL=False
+PK1_GAUGE_VERDICT=PARTIAL_GLOBAL_GAUGE (median_lm_over_frob=0.3714)
+ALL_DONE

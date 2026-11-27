@@ -1,0 +1,11 @@
+experiment=CH-1b
+tag=granite2b
+model_id=ibm-granite/granite-3.1-2b-base
+elapsed_sec=276.91
+CH1B_EMPTY_CLEAN_ALL=True
+CH1B_MODEL_VERDICT=PARTIAL
+mid_cayley: empty_clean=True fixes=True ret=False dark_sel=True net=35 ret_acc=0.96667 wt_kl=0.015771 wt_top1=0.93291
+mid_lora: empty_clean=True fixes=True ret=False dark_sel=True net=34 ret_acc=0.96 wt_kl=0.009193 wt_top1=0.94701
+late_cayley: empty_clean=True fixes=True ret=False dark_sel=True net=27 ret_acc=0.95667 wt_kl=0.02964 wt_top1=0.94144
+late_lora: empty_clean=True fixes=True ret=False dark_sel=True net=20 ret_acc=0.94667 wt_kl=0.03007 wt_top1=0.94898
+ALL_DONE

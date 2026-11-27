@@ -1,0 +1,10 @@
+experiment=CH-1
+model_id=Qwen/Qwen2.5-3B
+elapsed_sec=441.53
+CH1_MAIN_VERDICT=PARTIAL
+late_ffn_switch: fixes_pass=True ret_pass=False dark_sel=True net=30 wt_kl=0.430348
+late_lora: fixes_pass=True ret_pass=False dark_sel=True net=5 wt_kl=0.016368
+late_cayley: fixes_pass=True ret_pass=False dark_sel=True net=7 wt_kl=0.023949
+mid_lora: fixes_pass=True ret_pass=False dark_sel=True net=24 wt_kl=0.010209
+mid_cayley: fixes_pass=True ret_pass=False dark_sel=True net=17 wt_kl=0.019648
+ALL_DONE

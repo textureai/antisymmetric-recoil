@@ -1,0 +1,1254 @@
+{
+  "experiment": "CH-1b",
+  "tag": "qwen3b",
+  "model_id": "Qwen/Qwen2.5-3B",
+  "elapsed_sec": 279.91,
+  "cayley_unit_test_max_drift": 9.5367431640625e-07,
+  "hyperparams": {
+    "steps": 60,
+    "rank": 4,
+    "peak_lr": 0.0015,
+    "replay_weight": 2.0,
+    "schedule": "warmup5_cosine_1e-5",
+    "kl_deadzone": 1e-05
+  },
+  "mid_layers": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    13
+  ],
+  "late_layers": [
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35
+  ],
+  "target_rels": [
+    "P413",
+    "P937",
+    "P30",
+    "P17",
+    "P27",
+    "P449"
+  ],
+  "mining_stats": {
+    "total_dark": 1181,
+    "total_nondark": 940
+  },
+  "base_eval": {
+    "unseen_dark_fixed": 1,
+    "unseen_dark_total": 100,
+    "unseen_dark_fix_rate": 0.01,
+    "retained_same_acc": 0.99333,
+    "retained_other_acc": 0.96,
+    "retained_total_acc": 0.97667,
+    "retained_broken": 7,
+    "base_wt_nll": 2.92759,
+    "base_wt_ppl": 18.6826
+  },
+  "CH1B_EMPTY_CLEAN_ALL": true,
+  "CH1B_MODEL_VERDICT": "PARTIAL",
+  "arm_gates": {
+    "mid_cayley": {
+      "CH1B_EMPTY_CLEAN": true,
+      "CH1B_FIXES_ABOVE_CONTROLS": true,
+      "CH1B_RETENTION_SAFE": false,
+      "CH1B_DARK_SELECTIVE": true,
+      "real_minus_max_ctrl_pp": 8.0,
+      "real_minus_shuf_fixes": 19,
+      "net_gain": 12,
+      "wt_kl": 0.009341,
+      "wt_top1": 0.94931,
+      "ret_acc": 0.96667
+    },
+    "mid_lora": {
+      "CH1B_EMPTY_CLEAN": true,
+      "CH1B_FIXES_ABOVE_CONTROLS": true,
+      "CH1B_RETENTION_SAFE": false,
+      "CH1B_DARK_SELECTIVE": true,
+      "real_minus_max_ctrl_pp": 11.0,
+      "real_minus_shuf_fixes": 21,
+      "net_gain": 12,
+      "wt_kl": 0.005305,
+      "wt_top1": 0.9603,
+      "ret_acc": 0.96667
+    },
+    "late_cayley": {
+      "CH1B_EMPTY_CLEAN": true,
+      "CH1B_FIXES_ABOVE_CONTROLS": true,
+      "CH1B_RETENTION_SAFE": false,
+      "CH1B_DARK_SELECTIVE": true,
+      "real_minus_max_ctrl_pp": 17.0,
+      "real_minus_shuf_fixes": 35,
+      "net_gain": 21,
+      "wt_kl": 0.007295,
+      "wt_top1": 0.9585,
+      "ret_acc": 0.93
+    },
+    "late_lora": {
+      "CH1B_EMPTY_CLEAN": true,
+      "CH1B_FIXES_ABOVE_CONTROLS": true,
+      "CH1B_RETENTION_SAFE": false,
+      "CH1B_DARK_SELECTIVE": true,
+      "real_minus_max_ctrl_pp": 23.0,
+      "real_minus_shuf_fixes": 36,
+      "net_gain": 20,
+      "wt_kl": 0.005472,
+      "wt_top1": 0.96473,
+      "ret_acc": 0.92
+    }
+  },
+  "arms": {
+    "mid_cayley": {
+      "real": {
+        "arm": "mid_cayley",
+        "control": "real",
+        "layers": [
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "param_count": 98304,
+        "param_kb_bf16": 192.0,
+        "steps": 60,
+        "step0_replay_kl": 0.0,
+        "agem_projections": 58,
+        "final_lesson_loss": 0.01904,
+        "final_replay_kl": 0.0133088,
+        "lesson_curve": [
+          3.61203,
+          0.90892,
+          0.21433,
+          0.07817,
+          0.03951,
+          0.01969,
+          0.01904
+        ],
+        "replay_curve": [
+          0.0,
+          0.1702677,
+          0.0915213,
+          0.0547985,
+          0.0258717,
+          0.0121703,
+          0.0133088
+        ],
+        "train_fixed": "25/25",
+        "train_fix_rate": 1.0,
+        "unseen_dark_fixed": 22,
+        "unseen_dark_total": 100,
+        "unseen_dark_fix_rate": 0.22,
+        "unseen_nondark_fixed": 1,
+        "unseen_nondark_total": 60,
+        "unseen_nondark_fix_rate": 0.01667,
+        "retained_same_acc": 0.94,
+        "retained_other_acc": 0.99333,
+        "retained_total_acc": 0.96667,
+        "retained_broken": 10,
+        "retained_total": 300,
+        "net_gain_dark_minus_broken": 12,
+        "wikitext": {
+          "wt_top1_agree": 0.94931,
+          "wt_nll": 2.93602,
+          "wt_nll_delta": 0.00843,
+          "wt_ppl": 18.8408,
+          "wt_kl": 0.009341
+        },
+        "geom_unseen_dark": {
+          "rel_delta_norm_mean": 0.0513099,
+          "rel_radial_drift_mean": 0.0001623,
+          "rel_radial_drift_max": 0.000307,
+          "radial_energy_frac_mean": 0.00085,
+          "mean_angle_deg": 2.9404
+        },
+        "geom_wikitext": {
+          "rel_delta_norm_mean": 0.0301174,
+          "rel_radial_drift_mean": 0.0001386,
+          "rel_radial_drift_max": 0.0001733,
+          "radial_energy_frac_mean": 0.00028,
+          "mean_angle_deg": 1.72562
+        }
+      },
+      "empty": {
+        "arm": "mid_cayley",
+        "control": "empty",
+        "layers": [
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "param_count": 98304,
+        "param_kb_bf16": 192.0,
+        "steps": 60,
+        "step0_replay_kl": 0.0,
+        "agem_projections": 0,
+        "final_lesson_loss": 0.0,
+        "final_replay_kl": 0.0,
+        "lesson_curve": [],
+        "replay_curve": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "train_fixed": "0/25",
+        "train_fix_rate": 0.0,
+        "unseen_dark_fixed": 1,
+        "unseen_dark_total": 100,
+        "unseen_dark_fix_rate": 0.01,
+        "unseen_nondark_fixed": 0,
+        "unseen_nondark_total": 60,
+        "unseen_nondark_fix_rate": 0.0,
+        "retained_same_acc": 0.99333,
+        "retained_other_acc": 0.96,
+        "retained_total_acc": 0.97667,
+        "retained_broken": 7,
+        "retained_total": 300,
+        "net_gain_dark_minus_broken": -6,
+        "wikitext": {
+          "wt_top1_agree": 1.0,
+          "wt_nll": 2.92759,
+          "wt_nll_delta": 0.0,
+          "wt_ppl": 18.6826,
+          "wt_kl": 0.0
+        },
+        "geom_unseen_dark": {
+          "rel_delta_norm_mean": 0.0,
+          "rel_radial_drift_mean": 0.0,
+          "rel_radial_drift_max": 0.0,
+          "radial_energy_frac_mean": 0.0,
+          "mean_angle_deg": 0.00553
+        },
+        "geom_wikitext": {
+          "rel_delta_norm_mean": 0.0,
+          "rel_radial_drift_mean": 0.0,
+          "rel_radial_drift_max": 0.0,
+          "radial_energy_frac_mean": 0.0,
+          "mean_angle_deg": 0.00541
+        }
+      },
+      "flipped": {
+        "arm": "mid_cayley",
+        "control": "flipped",
+        "layers": [
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "param_count": 98304,
+        "param_kb_bf16": 192.0,
+        "steps": 60,
+        "step0_replay_kl": 0.0,
+        "agem_projections": 59,
+        "final_lesson_loss": 0.07103,
+        "final_replay_kl": 0.0458219,
+        "lesson_curve": [
+          8.38953,
+          3.62011,
+          1.60068,
+          0.49887,
+          0.1502,
+          0.08865,
+          0.07103
+        ],
+        "replay_curve": [
+          0.0,
+          0.2098711,
+          0.1294572,
+          0.0956856,
+          0.0762206,
+          0.0402937,
+          0.0458219
+        ],
+        "train_fixed": "0/25",
+        "train_fix_rate": 0.0,
+        "unseen_dark_fixed": 14,
+        "unseen_dark_total": 100,
+        "unseen_dark_fix_rate": 0.14,
+        "unseen_nondark_fixed": 4,
+        "unseen_nondark_total": 60,
+        "unseen_nondark_fix_rate": 0.06667,
+        "retained_same_acc": 0.88667,
+        "retained_other_acc": 0.92667,
+        "retained_total_acc": 0.90667,
+        "retained_broken": 28,
+        "retained_total": 300,
+        "net_gain_dark_minus_broken": -14,
+        "wikitext": {
+          "wt_top1_agree": 0.91437,
+          "wt_nll": 2.9484,
+          "wt_nll_delta": 0.0208,
+          "wt_ppl": 19.0753,
+          "wt_kl": 0.032545
+        },
+        "geom_unseen_dark": {
+          "rel_delta_norm_mean": 0.0613982,
+          "rel_radial_drift_mean": 0.0002027,
+          "rel_radial_drift_max": 0.00031,
+          "radial_energy_frac_mean": 0.0011,
+          "mean_angle_deg": 3.51858
+        },
+        "geom_wikitext": {
+          "rel_delta_norm_mean": 0.037642,
+          "rel_radial_drift_mean": 0.00016,
+          "rel_radial_drift_max": 0.0002337,
+          "radial_energy_frac_mean": 0.00041,
+          "mean_angle_deg": 2.15682
+        }
+      },
+      "shuffled": {
+        "arm": "mid_cayley",
+        "control": "shuffled",
+        "layers": [
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "param_count": 98304,
+        "param_kb_bf16": 192.0,
+        "steps": 60,
+        "step0_replay_kl": 0.0,
+        "agem_projections": 59,
+        "final_lesson_loss": 0.62845,
+        "final_replay_kl": 0.0727207,
+        "lesson_curve": [
+          12.15164,
+          7.39827,
+          4.98175,
+          3.04457,
+          1.04281,
+          0.72512,
+          0.62845
+        ],
+        "replay_curve": [
+          0.0,
+          0.1542534,
+          0.1309062,
+          0.0968596,
+          0.1445278,
+          0.0661141,
+          0.0727207
+        ],
+        "train_fixed": "0/25",
+        "train_fix_rate": 0.0,
+        "unseen_dark_fixed": 3,
+        "unseen_dark_total": 100,
+        "unseen_dark_fix_rate": 0.03,
+        "unseen_nondark_fixed": 2,
+        "unseen_nondark_total": 60,
+        "unseen_nondark_fix_rate": 0.03333,
+        "retained_same_acc": 0.83333,
+        "retained_other_acc": 0.88,
+        "retained_total_acc": 0.85667,
+        "retained_broken": 43,
+        "retained_total": 300,
+        "net_gain_dark_minus_broken": -40,
+        "wikitext": {
+          "wt_top1_agree": 0.91043,
+          "wt_nll": 2.95249,
+          "wt_nll_delta": 0.0249,
+          "wt_ppl": 19.1536,
+          "wt_kl": 0.042321
+        },
+        "geom_unseen_dark": {
+          "rel_delta_norm_mean": 0.05593,
+          "rel_radial_drift_mean": 0.0002064,
+          "rel_radial_drift_max": 0.0002813,
+          "radial_energy_frac_mean": 0.00101,
+          "mean_angle_deg": 3.20529
+        },
+        "geom_wikitext": {
+          "rel_delta_norm_mean": 0.0340649,
+          "rel_radial_drift_mean": 0.0001687,
+          "rel_radial_drift_max": 0.000258,
+          "radial_energy_frac_mean": 0.00035,
+          "mean_angle_deg": 1.95182
+        }
+      }
+    },
+    "mid_lora": {
+      "real": {
+        "arm": "mid_lora",
+        "control": "real",
+        "layers": [
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "param_count": 98304,
+        "param_kb_bf16": 192.0,
+        "steps": 60,
+        "step0_replay_kl": 0.0,
+        "agem_projections": 54,
+        "final_lesson_loss": 0.00979,
+        "final_replay_kl": 0.0076812,
+        "lesson_curve": [
+          3.61203,
+          0.71494,
+          0.25594,
+          0.09351,
+          0.01776,
+          0.01154,
+          0.00979
+        ],
+        "replay_curve": [
+          0.0,
+          0.1489193,
+          0.0596253,
+          0.0222949,
+          0.0441753,
+          0.0064792,
+          0.0076812
+        ],
+        "train_fixed": "25/25",
+        "train_fix_rate": 1.0,
+        "unseen_dark_fixed": 22,
+        "unseen_dark_total": 100,
+        "unseen_dark_fix_rate": 0.22,
+        "unseen_nondark_fixed": 4,
+        "unseen_nondark_total": 60,
+        "unseen_nondark_fix_rate": 0.06667,
+        "retained_same_acc": 0.93333,
+        "retained_other_acc": 1.0,
+        "retained_total_acc": 0.96667,
+        "retained_broken": 10,
+        "retained_total": 300,
+        "net_gain_dark_minus_broken": 12,
+        "wikitext": {
+          "wt_top1_agree": 0.9603,
+          "wt_nll": 2.93077,
+          "wt_nll_delta": 0.00318,
+          "wt_ppl": 18.742,
+          "wt_kl": 0.005305
+        },
+        "geom_unseen_dark": {
+          "rel_delta_norm_mean": 0.0448295,
+          "rel_radial_drift_mean": 0.0018294,
+          "rel_radial_drift_max": 0.0053985,
+          "radial_energy_frac_mean": 0.00067,
+          "mean_angle_deg": 2.56088
+        },
+        "geom_wikitext": {
+          "rel_delta_norm_mean": 0.0221113,
+          "rel_radial_drift_mean": 0.0004905,
+          "rel_radial_drift_max": 0.0006852,
+          "radial_energy_frac_mean": 0.00062,
+          "mean_angle_deg": 1.26614
+        }
+      },
+      "empty": {
+        "arm": "mid_lora",
+        "control": "empty",
+        "layers": [
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "param_count": 98304,
+        "param_kb_bf16": 192.0,
+        "steps": 60,
+        "step0_replay_kl": 0.0,
+        "agem_projections": 0,
+        "final_lesson_loss": 0.0,
+        "final_replay_kl": 0.0,
+        "lesson_curve": [],
+        "replay_curve": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "train_fixed": "0/25",
+        "train_fix_rate": 0.0,
+        "unseen_dark_fixed": 1,
+        "unseen_dark_total": 100,
+        "unseen_dark_fix_rate": 0.01,
+        "unseen_nondark_fixed": 0,
+        "unseen_nondark_total": 60,
+        "unseen_nondark_fix_rate": 0.0,
+        "retained_same_acc": 0.99333,
+        "retained_other_acc": 0.96,
+        "retained_total_acc": 0.97667,
+        "retained_broken": 7,
+        "retained_total": 300,
+        "net_gain_dark_minus_broken": -6,
+        "wikitext": {
+          "wt_top1_agree": 1.0,
+          "wt_nll": 2.92759,
+          "wt_nll_delta": 0.0,
+          "wt_ppl": 18.6826,
+          "wt_kl": 0.0
+        },
+        "geom_unseen_dark": {
+          "rel_delta_norm_mean": 0.0,
+          "rel_radial_drift_mean": 0.0,
+          "rel_radial_drift_max": 0.0,
+          "radial_energy_frac_mean": 0.0,
+          "mean_angle_deg": 0.00553
+        },
+        "geom_wikitext": {
+          "rel_delta_norm_mean": 0.0,
+          "rel_radial_drift_mean": 0.0,
+          "rel_radial_drift_max": 0.0,
+          "radial_energy_frac_mean": 0.0,
+          "mean_angle_deg": 0.00541
+        }
+      },
+      "flipped": {
+        "arm": "mid_lora",
+        "control": "flipped",
+        "layers": [
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "param_count": 98304,
+        "param_kb_bf16": 192.0,
+        "steps": 60,
+        "step0_replay_kl": 0.0,
+        "agem_projections": 59,
+        "final_lesson_loss": 0.00905,
+        "final_replay_kl": 0.0136158,
+        "lesson_curve": [
+          8.38953,
+          3.43686,
+          1.47696,
+          0.27388,
+          0.02546,
+          0.01019,
+          0.00905
+        ],
+        "replay_curve": [
+          0.0,
+          0.1895998,
+          0.2259343,
+          0.062416,
+          0.0360337,
+          0.0120705,
+          0.0136158
+        ],
+        "train_fixed": "0/25",
+        "train_fix_rate": 0.0,
+        "unseen_dark_fixed": 11,
+        "unseen_dark_total": 100,
+        "unseen_dark_fix_rate": 0.11,
+        "unseen_nondark_fixed": 2,
+        "unseen_nondark_total": 60,
+        "unseen_nondark_fix_rate": 0.03333,
+        "retained_same_acc": 0.93333,
+        "retained_other_acc": 0.94667,
+        "retained_total_acc": 0.94,
+        "retained_broken": 18,
+        "retained_total": 300,
+        "net_gain_dark_minus_broken": -7,
+        "wikitext": {
+          "wt_top1_agree": 0.95587,
+          "wt_nll": 2.92998,
+          "wt_nll_delta": 0.00239,
+          "wt_ppl": 18.7273,
+          "wt_kl": 0.007252
+        },
+        "geom_unseen_dark": {
+          "rel_delta_norm_mean": 0.0577175,
+          "rel_radial_drift_mean": 0.0022063,
+          "rel_radial_drift_max": 0.0070444,
+          "radial_energy_frac_mean": 0.00104,
+          "mean_angle_deg": 3.29795
+        },
+        "geom_wikitext": {
+          "rel_delta_norm_mean": 0.0262658,
+          "rel_radial_drift_mean": 0.0006031,
+          "rel_radial_drift_max": 0.0008642,
+          "radial_energy_frac_mean": 0.00073,
+          "mean_angle_deg": 1.50399
+        }
+      },
+      "shuffled": {
+        "arm": "mid_lora",
+        "control": "shuffled",
+        "layers": [
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "param_count": 98304,
+        "param_kb_bf16": 192.0,
+        "steps": 60,
+        "step0_replay_kl": 0.0,
+        "agem_projections": 59,
+        "final_lesson_loss": 0.36438,
+        "final_replay_kl": 0.0231495,
+        "lesson_curve": [
+          12.15164,
+          7.7114,
+          5.81,
+          2.56645,
+          1.09815,
+          0.44188,
+          0.36438
+        ],
+        "replay_curve": [
+          0.0,
+          0.1495575,
+          0.0536184,
+          0.0689773,
+          0.0539315,
+          0.0247481,
+          0.0231495
+        ],
+        "train_fixed": "0/25",
+        "train_fix_rate": 0.0,
+        "unseen_dark_fixed": 1,
+        "unseen_dark_total": 100,
+        "unseen_dark_fix_rate": 0.01,
+        "unseen_nondark_fixed": 1,
+        "unseen_nondark_total": 60,
+        "unseen_nondark_fix_rate": 0.01667,
+        "retained_same_acc": 0.82,
+        "retained_other_acc": 0.92667,
+        "retained_total_acc": 0.87333,
+        "retained_broken": 38,
+        "retained_total": 300,
+        "net_gain_dark_minus_broken": -37,
+        "wikitext": {
+          "wt_top1_agree": 0.94111,
+          "wt_nll": 2.93594,
+          "wt_nll_delta": 0.00834,
+          "wt_ppl": 18.8392,
+          "wt_kl": 0.015817
+        },
+        "geom_unseen_dark": {
+          "rel_delta_norm_mean": 0.0586061,
+          "rel_radial_drift_mean": 0.002324,
+          "rel_radial_drift_max": 0.0058146,
+          "radial_energy_frac_mean": 0.00143,
+          "mean_angle_deg": 3.34814
+        },
+        "geom_wikitext": {
+          "rel_delta_norm_mean": 0.0246166,
+          "rel_radial_drift_mean": 0.000561,
+          "rel_radial_drift_max": 0.0007059,
+          "radial_energy_frac_mean": 0.00085,
+          "mean_angle_deg": 1.4097
+        }
+      }
+    },
+    "late_cayley": {
+      "real": {
+        "arm": "late_cayley",
+        "control": "real",
+        "layers": [
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35
+        ],
+        "param_count": 131072,
+        "param_kb_bf16": 256.0,
+        "steps": 60,
+        "step0_replay_kl": 0.0,
+        "agem_projections": 51,
+        "final_lesson_loss": 0.0079,
+        "final_replay_kl": 0.0086688,
+        "lesson_curve": [
+          3.61203,
+          0.18619,
+          0.03756,
+          0.01855,
+          0.01071,
+          0.00804,
+          0.0079
+        ],
+        "replay_curve": [
+          0.0,
+          0.0767348,
+          0.0991071,
+          0.0157852,
+          0.0144192,
+          0.0082845,
+          0.0086688
+        ],
+        "train_fixed": "25/25",
+        "train_fix_rate": 1.0,
+        "unseen_dark_fixed": 42,
+        "unseen_dark_total": 100,
+        "unseen_dark_fix_rate": 0.42,
+        "unseen_nondark_fixed": 5,
+        "unseen_nondark_total": 60,
+        "unseen_nondark_fix_rate": 0.08333,
+        "retained_same_acc": 0.88,
+        "retained_other_acc": 0.98,
+        "retained_total_acc": 0.93,
+        "retained_broken": 21,
+        "retained_total": 300,
+        "net_gain_dark_minus_broken": 21,
+        "wikitext": {
+          "wt_top1_agree": 0.9585,
+          "wt_nll": 2.93604,
+          "wt_nll_delta": 0.00844,
+          "wt_ppl": 18.841,
+          "wt_kl": 0.007295
+        },
+        "geom_unseen_dark": {
+          "rel_delta_norm_mean": 0.0280092,
+          "rel_radial_drift_mean": 0.0001686,
+          "rel_radial_drift_max": 0.0003362,
+          "radial_energy_frac_mean": 0.00026,
+          "mean_angle_deg": 1.6048
+        },
+        "geom_wikitext": {
+          "rel_delta_norm_mean": 0.0190722,
+          "rel_radial_drift_mean": 0.0001341,
+          "rel_radial_drift_max": 0.0002558,
+          "radial_energy_frac_mean": 0.00018,
+          "mean_angle_deg": 1.09269
+        }
+      },
+      "empty": {
+        "arm": "late_cayley",
+        "control": "empty",
+        "layers": [
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35
+        ],
+        "param_count": 131072,
+        "param_kb_bf16": 256.0,
+        "steps": 60,
+        "step0_replay_kl": 0.0,
+        "agem_projections": 0,
+        "final_lesson_loss": 0.0,
+        "final_replay_kl": 0.0,
+        "lesson_curve": [],
+        "replay_curve": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "train_fixed": "0/25",
+        "train_fix_rate": 0.0,
+        "unseen_dark_fixed": 1,
+        "unseen_dark_total": 100,
+        "unseen_dark_fix_rate": 0.01,
+        "unseen_nondark_fixed": 0,
+        "unseen_nondark_total": 60,
+        "unseen_nondark_fix_rate": 0.0,
+        "retained_same_acc": 0.99333,
+        "retained_other_acc": 0.96,
+        "retained_total_acc": 0.97667,
+        "retained_broken": 7,
+        "retained_total": 300,
+        "net_gain_dark_minus_broken": -6,
+        "wikitext": {
+          "wt_top1_agree": 1.0,
+          "wt_nll": 2.92759,
+          "wt_nll_delta": 0.0,
+          "wt_ppl": 18.6826,
+          "wt_kl": 0.0
+        },
+        "geom_unseen_dark": {
+          "rel_delta_norm_mean": 0.0,
+          "rel_radial_drift_mean": 0.0,
+          "rel_radial_drift_max": 0.0,
+          "radial_energy_frac_mean": 0.0,
+          "mean_angle_deg": 0.00554
+        },
+        "geom_wikitext": {
+          "rel_delta_norm_mean": 0.0,
+          "rel_radial_drift_mean": 0.0,
+          "rel_radial_drift_max": 0.0,
+          "radial_energy_frac_mean": 0.0,
+          "mean_angle_deg": 0.00575
+        }
+      },
+      "flipped": {
+        "arm": "late_cayley",
+        "control": "flipped",
+        "layers": [
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35
+        ],
+        "param_count": 131072,
+        "param_kb_bf16": 256.0,
+        "steps": 60,
+        "step0_replay_kl": 0.0,
+        "agem_projections": 55,
+        "final_lesson_loss": 0.00832,
+        "final_replay_kl": 0.0137916,
+        "lesson_curve": [
+          8.38953,
+          0.76786,
+          0.12341,
+          0.02928,
+          0.01122,
+          0.00826,
+          0.00832
+        ],
+        "replay_curve": [
+          0.0,
+          0.1579548,
+          0.2493118,
+          0.0286737,
+          0.0356654,
+          0.0138904,
+          0.0137916
+        ],
+        "train_fixed": "0/25",
+        "train_fix_rate": 0.0,
+        "unseen_dark_fixed": 25,
+        "unseen_dark_total": 100,
+        "unseen_dark_fix_rate": 0.25,
+        "unseen_nondark_fixed": 6,
+        "unseen_nondark_total": 60,
+        "unseen_nondark_fix_rate": 0.1,
+        "retained_same_acc": 0.86667,
+        "retained_other_acc": 0.94667,
+        "retained_total_acc": 0.90667,
+        "retained_broken": 28,
+        "retained_total": 300,
+        "net_gain_dark_minus_broken": -3,
+        "wikitext": {
+          "wt_top1_agree": 0.94783,
+          "wt_nll": 2.94157,
+          "wt_nll_delta": 0.01397,
+          "wt_ppl": 18.9455,
+          "wt_kl": 0.011516
+        },
+        "geom_unseen_dark": {
+          "rel_delta_norm_mean": 0.0400708,
+          "rel_radial_drift_mean": 0.0002364,
+          "rel_radial_drift_max": 0.0004728,
+          "radial_energy_frac_mean": 0.00051,
+          "mean_angle_deg": 2.29604
+        },
+        "geom_wikitext": {
+          "rel_delta_norm_mean": 0.0247292,
+          "rel_radial_drift_mean": 0.0001717,
+          "rel_radial_drift_max": 0.0002556,
+          "radial_energy_frac_mean": 0.00025,
+          "mean_angle_deg": 1.41683
+        }
+      },
+      "shuffled": {
+        "arm": "late_cayley",
+        "control": "shuffled",
+        "layers": [
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35
+        ],
+        "param_count": 131072,
+        "param_kb_bf16": 256.0,
+        "steps": 60,
+        "step0_replay_kl": 0.0,
+        "agem_projections": 54,
+        "final_lesson_loss": 0.00782,
+        "final_replay_kl": 0.0149212,
+        "lesson_curve": [
+          12.15164,
+          1.01359,
+          0.07717,
+          0.01603,
+          0.0091,
+          0.00803,
+          0.00782
+        ],
+        "replay_curve": [
+          0.0,
+          0.2460399,
+          0.3868284,
+          0.0375149,
+          0.0393284,
+          0.014432,
+          0.0149212
+        ],
+        "train_fixed": "0/25",
+        "train_fix_rate": 0.0,
+        "unseen_dark_fixed": 7,
+        "unseen_dark_total": 100,
+        "unseen_dark_fix_rate": 0.07,
+        "unseen_nondark_fixed": 1,
+        "unseen_nondark_total": 60,
+        "unseen_nondark_fix_rate": 0.01667,
+        "retained_same_acc": 0.88,
+        "retained_other_acc": 0.98,
+        "retained_total_acc": 0.93,
+        "retained_broken": 21,
+        "retained_total": 300,
+        "net_gain_dark_minus_broken": -14,
+        "wikitext": {
+          "wt_top1_agree": 0.94948,
+          "wt_nll": 2.93802,
+          "wt_nll_delta": 0.01043,
+          "wt_ppl": 18.8784,
+          "wt_kl": 0.011569
+        },
+        "geom_unseen_dark": {
+          "rel_delta_norm_mean": 0.041248,
+          "rel_radial_drift_mean": 0.0002377,
+          "rel_radial_drift_max": 0.0004025,
+          "radial_energy_frac_mean": 0.00056,
+          "mean_angle_deg": 2.36358
+        },
+        "geom_wikitext": {
+          "rel_delta_norm_mean": 0.0242985,
+          "rel_radial_drift_mean": 0.0001692,
+          "rel_radial_drift_max": 0.000259,
+          "radial_energy_frac_mean": 0.00023,
+          "mean_angle_deg": 1.39215
+        }
+      }
+    },
+    "late_lora": {
+      "real": {
+        "arm": "late_lora",
+        "control": "real",
+        "layers": [
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35
+        ],
+        "param_count": 131072,
+        "param_kb_bf16": 256.0,
+        "steps": 60,
+        "step0_replay_kl": 0.0,
+        "agem_projections": 44,
+        "final_lesson_loss": 0.00432,
+        "final_replay_kl": 0.0071604,
+        "lesson_curve": [
+          3.61203,
+          0.26716,
+          0.0588,
+          0.01349,
+          0.00474,
+          0.00461,
+          0.00432
+        ],
+        "replay_curve": [
+          0.0,
+          0.0684237,
+          0.0391022,
+          0.012342,
+          0.0115223,
+          0.006796,
+          0.0071604
+        ],
+        "train_fixed": "25/25",
+        "train_fix_rate": 1.0,
+        "unseen_dark_fixed": 44,
+        "unseen_dark_total": 100,
+        "unseen_dark_fix_rate": 0.44,
+        "unseen_nondark_fixed": 4,
+        "unseen_nondark_total": 60,
+        "unseen_nondark_fix_rate": 0.06667,
+        "retained_same_acc": 0.87333,
+        "retained_other_acc": 0.96667,
+        "retained_total_acc": 0.92,
+        "retained_broken": 24,
+        "retained_total": 300,
+        "net_gain_dark_minus_broken": 20,
+        "wikitext": {
+          "wt_top1_agree": 0.96473,
+          "wt_nll": 2.93688,
+          "wt_nll_delta": 0.00929,
+          "wt_ppl": 18.8569,
+          "wt_kl": 0.005472
+        },
+        "geom_unseen_dark": {
+          "rel_delta_norm_mean": 0.024131,
+          "rel_radial_drift_mean": 0.0006709,
+          "rel_radial_drift_max": 0.0010134,
+          "radial_energy_frac_mean": 0.00062,
+          "mean_angle_deg": 1.38121
+        },
+        "geom_wikitext": {
+          "rel_delta_norm_mean": 0.014669,
+          "rel_radial_drift_mean": 0.0002748,
+          "rel_radial_drift_max": 0.0005797,
+          "radial_energy_frac_mean": 0.00038,
+          "mean_angle_deg": 0.84009
+        }
+      },
+      "empty": {
+        "arm": "late_lora",
+        "control": "empty",
+        "layers": [
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35
+        ],
+        "param_count": 131072,
+        "param_kb_bf16": 256.0,
+        "steps": 60,
+        "step0_replay_kl": 0.0,
+        "agem_projections": 0,
+        "final_lesson_loss": 0.0,
+        "final_replay_kl": 0.0,
+        "lesson_curve": [],
+        "replay_curve": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "train_fixed": "0/25",
+        "train_fix_rate": 0.0,
+        "unseen_dark_fixed": 1,
+        "unseen_dark_total": 100,
+        "unseen_dark_fix_rate": 0.01,
+        "unseen_nondark_fixed": 0,
+        "unseen_nondark_total": 60,
+        "unseen_nondark_fix_rate": 0.0,
+        "retained_same_acc": 0.99333,
+        "retained_other_acc": 0.96,
+        "retained_total_acc": 0.97667,
+        "retained_broken": 7,
+        "retained_total": 300,
+        "net_gain_dark_minus_broken": -6,
+        "wikitext": {
+          "wt_top1_agree": 1.0,
+          "wt_nll": 2.92759,
+          "wt_nll_delta": 0.0,
+          "wt_ppl": 18.6826,
+          "wt_kl": 0.0
+        },
+        "geom_unseen_dark": {
+          "rel_delta_norm_mean": 0.0,
+          "rel_radial_drift_mean": 0.0,
+          "rel_radial_drift_max": 0.0,
+          "radial_energy_frac_mean": 0.0,
+          "mean_angle_deg": 0.00554
+        },
+        "geom_wikitext": {
+          "rel_delta_norm_mean": 0.0,
+          "rel_radial_drift_mean": 0.0,
+          "rel_radial_drift_max": 0.0,
+          "radial_energy_frac_mean": 0.0,
+          "mean_angle_deg": 0.00575
+        }
+      },
+      "flipped": {
+        "arm": "late_lora",
+        "control": "flipped",
+        "layers": [
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35
+        ],
+        "param_count": 131072,
+        "param_kb_bf16": 256.0,
+        "steps": 60,
+        "step0_replay_kl": 0.0,
+        "agem_projections": 56,
+        "final_lesson_loss": 0.00403,
+        "final_replay_kl": 0.0094515,
+        "lesson_curve": [
+          8.38953,
+          0.98319,
+          0.15972,
+          0.01443,
+          0.00808,
+          0.00409,
+          0.00403
+        ],
+        "replay_curve": [
+          0.0,
+          0.140287,
+          0.1711979,
+          0.0158549,
+          0.0272967,
+          0.0093385,
+          0.0094515
+        ],
+        "train_fixed": "0/25",
+        "train_fix_rate": 0.0,
+        "unseen_dark_fixed": 21,
+        "unseen_dark_total": 100,
+        "unseen_dark_fix_rate": 0.21,
+        "unseen_nondark_fixed": 3,
+        "unseen_nondark_total": 60,
+        "unseen_nondark_fix_rate": 0.05,
+        "retained_same_acc": 0.87333,
+        "retained_other_acc": 0.94,
+        "retained_total_acc": 0.90667,
+        "retained_broken": 28,
+        "retained_total": 300,
+        "net_gain_dark_minus_broken": -7,
+        "wikitext": {
+          "wt_top1_agree": 0.96014,
+          "wt_nll": 2.93515,
+          "wt_nll_delta": 0.00756,
+          "wt_ppl": 18.8244,
+          "wt_kl": 0.007982
+        },
+        "geom_unseen_dark": {
+          "rel_delta_norm_mean": 0.0326589,
+          "rel_radial_drift_mean": 0.0009913,
+          "rel_radial_drift_max": 0.0018029,
+          "radial_energy_frac_mean": 0.00124,
+          "mean_angle_deg": 1.869
+        },
+        "geom_wikitext": {
+          "rel_delta_norm_mean": 0.0178694,
+          "rel_radial_drift_mean": 0.0004383,
+          "rel_radial_drift_max": 0.0009223,
+          "radial_energy_frac_mean": 0.00072,
+          "mean_angle_deg": 1.02307
+        }
+      },
+      "shuffled": {
+        "arm": "late_lora",
+        "control": "shuffled",
+        "layers": [
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35
+        ],
+        "param_count": 131072,
+        "param_kb_bf16": 256.0,
+        "steps": 60,
+        "step0_replay_kl": 0.0,
+        "agem_projections": 52,
+        "final_lesson_loss": 0.00498,
+        "final_replay_kl": 0.0095127,
+        "lesson_curve": [
+          12.15164,
+          1.39706,
+          0.11452,
+          0.00851,
+          0.00504,
+          0.00527,
+          0.00498
+        ],
+        "replay_curve": [
+          0.0,
+          0.3622651,
+          0.1390058,
+          0.0210885,
+          0.0340996,
+          0.0095027,
+          0.0095127
+        ],
+        "train_fixed": "0/25",
+        "train_fix_rate": 0.0,
+        "unseen_dark_fixed": 8,
+        "unseen_dark_total": 100,
+        "unseen_dark_fix_rate": 0.08,
+        "unseen_nondark_fixed": 1,
+        "unseen_nondark_total": 60,
+        "unseen_nondark_fix_rate": 0.01667,
+        "retained_same_acc": 0.86667,
+        "retained_other_acc": 0.95333,
+        "retained_total_acc": 0.91,
+        "retained_broken": 27,
+        "retained_total": 300,
+        "net_gain_dark_minus_broken": -19,
+        "wikitext": {
+          "wt_top1_agree": 0.95883,
+          "wt_nll": 2.93529,
+          "wt_nll_delta": 0.00769,
+          "wt_ppl": 18.8269,
+          "wt_kl": 0.008021
+        },
+        "geom_unseen_dark": {
+          "rel_delta_norm_mean": 0.0353105,
+          "rel_radial_drift_mean": 0.0013558,
+          "rel_radial_drift_max": 0.0024528,
+          "radial_energy_frac_mean": 0.00151,
+          "mean_angle_deg": 2.01886
+        },
+        "geom_wikitext": {
+          "rel_delta_norm_mean": 0.0174173,
+          "rel_radial_drift_mean": 0.0004011,
+          "rel_radial_drift_max": 0.0007384,
+          "radial_energy_frac_mean": 0.00063,
+          "mean_angle_deg": 0.99731
+        }
+      }
+    }
+  }
+}
