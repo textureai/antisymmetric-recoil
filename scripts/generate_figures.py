@@ -130,7 +130,7 @@ def make_fig2_ch1_pareto_and_empty(ch1: dict, ch1b_q: dict, ch1b_g: dict) -> Non
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.2, 4.1), gridspec_kw={"width_ratios": [1.15, 1.0]})
 
     arm_meta = [
-        ("late_ffn_switch", "Late FFN switch\n(Chantless, 31.4% zeroed)", ORANGE, "X", (0.58, 49)),
+        ("late_ffn_switch", "Late FFN switch\n(STE, our config; 31.4% zeroed)", ORANGE, "X", (0.58, 49)),
         ("late_lora", "Late LoRA (L28–35)", "#666666", "s", (0.017, 57)),
         ("late_cayley", "Late Cayley (L28–35)", PURPLE, "D", (0.042, 34)),
         ("mid_lora", "Mid LoRA (L8–13)", BLUE, "o", (0.0033, 52)),
@@ -148,7 +148,7 @@ def make_fig2_ch1_pareto_and_empty(ch1: dict, ch1b_q: dict, ch1b_g: dict) -> Non
             xytext=(tx, ty),
             fontsize=7.3,
             color=col,
-            fontweight="bold" if "Mid" in lbl or "Chantless" in lbl else "normal",
+            fontweight="bold" if "Mid" in lbl or "STE" in lbl else "normal",
             ha="right" if tx > 0.2 else "left",
             arrowprops=dict(arrowstyle="->", color=col, lw=0.85, shrinkA=2, shrinkB=7),
         )

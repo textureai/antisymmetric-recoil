@@ -31,52 +31,59 @@
 
 \title{\textbf{Rotating Gauges and Antisymmetric Recoil:}\\
 \large Empirical Tests of Cross-Model Factual Alignment and Key-Zone Dark-Memory Self-Repair}
-\author{LUNICITY AI}
+\author{Texture / Anthony D'Onofrio\\
+\normalsize LUNICITY AI}
 \date{November 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-Two recent findings point to a surprisingly simple geometry for factual recall in pretrained
-language models: \emph{Plato's Key}~\citep{hazy2026platoskey} shows that mid-layer entity
-representations across independently trained models align up to an orthogonal map and can unlock
-latent ``dark memories,'' while \emph{Chantless}~\citep{deusexperiments2026chantless} proposes
-continual self-repair by switching late-layer MLP neurons via binary gates under replay constraints.
-We test both claims under precommitted gates, matched blind controls, and explicit structural
+Two recent findings propose distinct geometric mechanisms for factual recall in pretrained language
+models: \emph{Plato's Key}~\citep{hazy2026platoskey} reports that mid-layer entity representations
+across independently trained models align up to an orthogonal map and can unlock latent ``dark
+memories,'' while \emph{Chantless}~\citep{deusexperiments2026chantless} explores continual
+self-repair via late-layer MLP binary neuron switching under replay constraints. We test both
+proposals in single-seed ($s=42$) studies with explicit gates, four blind controls
+(\texttt{base}, \texttt{empty}, \texttt{flipped}, \texttt{shuffled}), and residual geometry
 decomposition across three open-weight models from two families (\texttt{Qwen2.5-1.5B},
-\texttt{Qwen2.5-3B}, and \texttt{granite-3.1-2b-base}). Three empirical results and one geometric
-mechanism emerge:
+\texttt{Qwen2.5-3B}, and \texttt{granite-3.1-2b-base}). We report all gate outcomes upfront,
+including failures:
 \begin{enumerate}
-  \item \textbf{Partially global, depth-rotating gauges (\texttt{PK-1}).}
-  A zero-pair orthogonal map $R_{\mathrm{lm}}$ fit solely on shared surface-vocabulary rows of
-  the unembedding matrix \texttt{lm\_head} retains a median \textbf{37.1\%} (range 20--73\%,
-  3--7$\times$ above controls) of supervised mid-layer factual transfer across four directed pairs,
-  even cross-family (\texttt{Granite-2B} $\leftrightarrow$ \texttt{Qwen2.5-3B}). Across matched
-  depths, the trace alignment $\frac{1}{d_{\min}}\tr(R_{\mathrm{mid}}(\ell)^\top R_{\mathrm{lm}})$
-  rises \textbf{monotonically} from $0.15$ to $0.85$ depth in $4/4$ pairs, while passive mutual
-  $k$-NN layer selection collapses to \textbf{0.0--0.3\%} cross-family transfer.
-  \item \textbf{Mid-layer key-zone self-repair beats late readout edits and binary switching (\texttt{CH-1}, \texttt{CH-1b}).}
-  Without any donor model, a 192\,KB rank-4 residual adapter trained on just 25 verified dark-memory
-  mistakes unlocks \textbf{22--46\%} of unseen subject-disjoint dark memories (8--17$\times$ above
-  non-dark misses in the same relations). Late-MLP binary neuron switching fixes 66/100 only by
-  zeroing \textbf{31.4\%} (27,650) of late FFN rows, collapsing WikiText-2 fluency
-  ($\KL=0.430$\,nats, top-1 agreement $70.2\%$, PPL $18.7 \to 27.2$). Moving continuous rank-4 edits
-  from late readout layers ($78$--$100\%$) to the mid key zone ($22$--$38\%$) preserves
-  \textbf{98.6--99.3\%} of base-recalled facts ($+2$ to $+4$ extra broken out of 300), cutting
-  collateral factual damage by \textbf{2.0--5.7$\times$} across both model families.
+  \item \textbf{Cross-model gauge alignment (\texttt{PK-1}): two of three gates failed.}
+  With $N_{\text{train}}=425$--$468$ shared recalled facts ($< d=2048$), \texttt{PK-1}
+  \textbf{failed} its replication gate ($2/4$ directed pairs reached $\ge 0.50\times$ self-swap;
+  $3/4$ required) and its shell-scaling gate ($2/4$ pairs had Frobenius $>$ least-squares). Against
+  both the full-dimension and PCA-regularized ($k\in\{256,512\}$) supervised maps, a zero-pair
+  orthogonal map $R_{\mathrm{lm}}$ fit solely on shared surface-vocabulary rows of \texttt{lm\_head}
+  retained a median \textbf{37.1\%} of full-dim transfer (\textbf{36.5\%} of best-PCA transfer;
+  range 17--69\%, 3--7$\times$ above random/shuffled controls), yielding
+  \texttt{PARTIAL\_GLOBAL\_GAUGE}. Passive mutual $k$-NN layer selection collapsed to
+  \textbf{0.0--0.3\%} cross-family transfer.
+  \item \textbf{Mid-layer key-zone edits lower collateral factual damage, but miss formal
+  \texttt{CH-1b} retention/net-gain gates (\texttt{PARTIAL}).}
+  Without a donor model, a 192\,KB rank-4 residual adapter trained on 25 dark-memory mistakes
+  unlocked \textbf{22--46/100} unseen dark memories (\textbf{+8 to +27\,pp} above the
+  \texttt{flipped}-label control, which itself unlocked 11--25/100 via generic relation-format
+  nudging). In \texttt{CH-1}, our unregularized Chantless-style STE binary switching baseline
+  fixed 66/100 only by zeroing \textbf{31.4\%} (27,650) of late FFN rows, collapsing WikiText-2
+  fluency ($\KL=0.430$\,nats, top-1 $70.2\%$). In noise-free \texttt{CH-1b}, mid-layer edits
+  ($22$--$38\%$ depth) substantially lowered collateral factual damage relative to late layers
+  ($+2$--$4$ vs.\ $+5$--$17$ extra broken facts out of 300 above base), sweeping late edits on
+  \texttt{Granite-3.1-2B} while trailing late layers on precommitted net gain on
+  \texttt{Qwen2.5-3B} ($+12$ vs.\ $+20$--$21$ raw; $+19$ vs.\ $+27$--$28$ base-adjusted) and
+  missing the $\ge 96\%$ WikiText top-1 gate on 3 of 4 mid runs (93.3--94.9\%).
   \item \textbf{Antisymmetric recoil explains why unconstrained LoRA beats exact Cayley rotation on fluency.}
-  Direct geometric decomposition refutes our prior hypothesis that explicit Cayley orthogonality is
-  needed to protect the residual hypersphere: unconstrained rank-4 LoRA already places
-  \textbf{99.9\%} of its update energy tangentially ($\text{radial energy fraction} = 0.06$--$0.08\%$).
-  Enforcing exact skew-symmetric Cayley rotation ($A = UV^\top - VU^\top$) couples the write
-  subspace $V$ back into the read subspace, creating \emph{antisymmetric recoil} ($v \mapsto -u$)
-  that lowers dark-vs-WikiText input selectivity, widens off-task WikiText rotation angles by
-  \textbf{1.36--1.43$\times$} ($1.73$--$1.83^\circ$ vs.\ $1.27$--$1.28^\circ$), and increases
-  WikiText-2 KL by \textbf{1.72--1.76$\times$} on both families.
+  Direct geometric decomposition refuted our prior hypothesis that explicit Cayley orthogonality is
+  needed for hypersphere preservation: unconstrained rank-4 LoRA already places \textbf{99.9\%} of
+  its update energy tangentially ($E_{\mathrm{rad}} = 0.06$--$0.08\%$). Enforcing skew-symmetric
+  Cayley rotation ($S = UV^\top - VU^\top$) couples the write subspace $V$ back into the read
+  subspace ($v \mapsto -u$), widening off-task WikiText rotation angles by \textbf{1.36--1.43$\times$}
+  ($1.73$--$1.83^\circ$ vs.\ $1.27$--$1.28^\circ$, matching a theoretical $\sqrt{2}\approx 1.41\times$
+  prediction) and increasing WikiText-2 KL by \textbf{1.72--1.76$\times$} across both model families.
 \end{enumerate}
-We also document a methodological failure caught by our blind \texttt{empty} control in \texttt{CH-1}
-(bf16 batch-size discrepancy amplified by constant-LR AdamW) and its exact elimination in
+We also document an optimizer bug caught by our blind \texttt{empty} control in \texttt{CH-1}
+(unmatched bf16 replay batch sizes amplified by constant-LR AdamW) and its exact elimination in
 \texttt{CH-1b} ($\KL_{\text{empty}} = 0.00000$ across all 8 arm$\times$model runs).
 \end{abstract}
 
@@ -85,85 +92,74 @@ We also document a methodological failure caught by our blind \texttt{empty} con
 \label{sec:intro}
 %==============================================================================
 
-A central empirical question in transformer interpretability is whether internal factual
-representations obey a clean enough operator structure to support \emph{surgical} intervention:
-transferring knowledge between models or repairing recall failures without collateral damage to
-unrelated facts or general text fluency. Two November 2026 lines of work sharpen this question from
-opposite ends of the network.
+A central empirical question in transformer interpretability is whether factual representations
+obey a clean enough operator structure to support \emph{surgical} intervention: transferring
+knowledge across models or repairing recall failures without collateral damage to unrelated facts
+or general text fluency. Two November 2026 lines of work probe this question from opposite ends of
+the residual stream.
 
 First, \emph{Plato's Key}~\citep{hazy2026platoskey} tests the Platonic Representation
 Hypothesis~\citep{huh2024platonic} causally rather than through passive similarity metrics: an
 orthogonal Procrustes map~\citep{schonemann1966generalized} between mid-layer entity representations
-transfers factual associations between independently trained models and recovers a substantial
-fraction of ``dark memories''---facts a recipient model already encodes internally (retrievable via
-in-context priming or relation ranking) yet fails to surface zero-shot. Second,
-\emph{Chantless}~\citep{deusexperiments2026chantless} approaches continual mistake repair from the
-opposite end of the residual stream, proposing that targeted mistakes can be fixed by toggling
-binary neuron switches in late-layer feed-forward networks (FFNs) under KL replay and A-GEM
+transfers factual associations between independently trained models and recovers a fraction of
+``dark memories''---facts a recipient model encodes internally (retrievable via in-context priming
+or candidate ranking) yet fails to surface zero-shot. Second,
+\emph{Chantless}~\citep{deusexperiments2026chantless} approaches continual mistake repair from late
+layers, proposing that targeted mistakes can be repaired by toggling binary neuron switches in
+late-layer feed-forward networks (FFNs) under KL replay and A-GEM
 projection~\citep{chaudhry2019efficient}.
 
-Both results intersect a structural picture established in our prior empirical program on
-transformer internals~\citep{lunicity2026whatlasted}:
-\begin{itemize}
-  \item \textbf{Mid-layer key zone ($\sim 22$--$38\%$ depth):} entity-level factual lookup is
-  concentrated in early-to-mid residual layers~\citep{meng2022locating,geva2023dissecting}, on an
-  approximately norm-stabilized hypersphere shaped by pre-norm RMSNorm.
-  \item \textbf{Depth-rotating coordinate frame:} residual coordinates are neither strictly
-  depth-invariant nor completely unrelated across depth; intermediate representations rotate
-  progressively toward the readout basis of \texttt{lm\_head} in deeper layers.
-  \item \textbf{Late readout zone ($75$--$100\%$ depth):} late MLPs are dense, non-sparse lexical
-  composers that project mid-layer states into open-vocabulary logit boundaries; coarse ablation in
-  this zone is therefore expected to disrupt general next-token fluency far more severely than
-  low-rank steering in the mid key zone.
-\end{itemize}
-
-This structural picture yields two sharp, falsifiable predictions that bridge Plato's Key and
-Chantless directly:
+Prior localization work~\citep{meng2022locating,geva2023dissecting} motivates a depth-stratified
+picture of factual recall: early-to-mid layers ($\sim 22$--$38\%$ depth) act as a low-dimensional
+entity-key lookup zone on a roughly norm-stabilized hypersphere shaped by pre-norm RMSNorm, whereas
+late layers ($75$--$100\%$ depth) act as dense open-vocabulary readout composers feeding
+\texttt{lm\_head}. This picture suggests two sharp empirical tests bridging Plato's Key and
+Chantless:
 \begin{enumerate}
-  \item \textbf{Gauge Anchor Test (\texttt{PK-1}):} If cross-model alignment reflects a single
-  global coordinate gauge shared from embedding to unembedding, then a \emph{zero-pair} orthogonal
-  map $R_{\mathrm{lm}}$ computed solely from shared surface tokens in \texttt{lm\_head} should
-  recover mid-layer factual transfer without any paired factual prompts. Conversely, if models rotate
-  their internal bases independently with depth, $R_{\mathrm{lm}}$ should fail mid-layer transfer
-  while growing progressively closer to the supervised map $R_{\mathrm{mid}}(\ell)$ as depth $\ell$
-  increases.
-  \item \textbf{Key-Zone Self-Repair Test (\texttt{CH-1} and \texttt{CH-1b}):} If dark memories are
-  primarily misrouted keys rather than missing facts, then a small residual adapter trained directly
-  on a model's own 25 dark-memory mistakes---with \emph{no donor model}---should selectively unlock
-  unseen dark memories. Moreover, placing that update in the \textbf{mid key zone} ($22$--$38\%$)
-  should preserve held-out facts and WikiText fluency far better than either late-MLP binary
-  switching or late-layer continuous edits. Finally, we initially hypothesized that enforcing exact
-  norm-preserving \textbf{Cayley orthogonality}~\citep{qiu2023controlling,liu2024boft} would beat
-  unconstrained residual LoRA~\citep{hu2022lora} by preventing off-shell radial drift.
+  \item \textbf{Vocabulary Gauge Test (\texttt{PK-1}):} How much mid-layer cross-model factual
+  transfer can be recovered by a \emph{zero-pair} orthogonal map $R_{\mathrm{lm}}$ fit solely on
+  exact shared surface-vocabulary rows of \texttt{lm\_head} (zero factual training prompts),
+  compared to supervised full-dimension and PCA-regularized mid-layer Procrustes maps and passive
+  mutual $k$-NN layer selection?
+  \item \textbf{Key-Zone Self-Repair Test (\texttt{CH-1} and \texttt{CH-1b}):} Can a small residual
+  adapter trained directly on 25 of a model's own dark-memory mistakes---with \emph{no donor
+  model}---unlock unseen dark memories above blind controls (including a \texttt{flipped}-label
+  control for generic relation-format nudging)? Does placing the edit in the mid key zone
+  ($22$--$38\%$) reduce collateral factual and fluency damage compared to late readout layers
+  ($78$--$100\%$) and an unregularized Chantless-style late-MLP STE switching baseline? And does
+  enforcing exact norm-preserving \textbf{Cayley orthogonality}~\citep{qiu2023controlling,liu2024boft}
+  improve retention over unconstrained residual LoRA~\citep{hu2022lora}?
 \end{enumerate}
 
-We precommitted exact protocols and pass/fail gates prior to GPU execution. Every hypothesis was
-tested against matched blind controls (\texttt{base}, \texttt{empty}, \texttt{flipped},
-\texttt{shuffled}). Two findings confirmed our structural prior decisively (monotone depth rotation
-toward $R_{\mathrm{lm}}$; dramatic retention superiority of mid-layer continuous edits over late
-edits and binary switching), while two surprises forced real revisions: (i)~a subtle optimizer
-artifact caught by our \texttt{empty} control in \texttt{CH-1}, and (ii)~the clean empirical
-refutation of our Cayley-over-LoRA hypothesis in \texttt{CH-1b}, explained quantitatively by
-\emph{antisymmetric recoil}.
+We wrote explicit hypotheses, protocols, and quantitative gates before GPU execution, evaluated
+every repair arm against four blind controls (\texttt{base}, \texttt{empty}, \texttt{flipped},
+\texttt{shuffled}), and report all gate passes and failures transparently. Several precommitted
+gates failed (\texttt{PK-1} replication and shell scaling; \texttt{CH-1}/\texttt{CH-1b} strict
+retention and Qwen net-gain criteria). Two surprises proved most scientifically valuable: (i)~a
+bf16 batch-mismatch AdamW artifact caught by our \texttt{empty} control in \texttt{CH-1}, and
+(ii)~the empirical refutation of our Cayley-over-LoRA hypothesis in \texttt{CH-1b}, quantitatively
+explained by \emph{antisymmetric recoil} (\Cref{prop:recoil}).
 
 %==============================================================================
-\section{Methods and Precommitted Protocols}
+\section{Methods and Protocols}
 \label{sec:methods}
 %==============================================================================
 
-All experiments ran on cloud GPUs ($2\times$ NVIDIA L40 48\,GB)
-in \texttt{bfloat16} inference with \texttt{float32} adapter parameters, Procrustes SVDs, and KL
-objectives. Full precommitments, experiment scripts, and raw JSON summaries are publicly available
-at \url{https://github.com/textureai/keyzone-repair}.
+All experiments ran on cloud GPUs ($2\times$ NVIDIA L40 48\,GB) in \texttt{bfloat16} inference with
+\texttt{float32} adapter parameters, Procrustes SVDs, and KL objectives, using a single random seed
+($s=42$). Scripts, gate specifications, and raw JSON summaries are publicly available at
+\url{https://github.com/textureai/keyzone-repair}. (Because the gate documents were drafted locally
+on 2026-11-27 and pushed in the same initial commit as the outputs rather than timestamped via a
+prior public hash, they cannot be independently verified as pre-registered; we note this explicitly
+in \Cref{sec:discussion}.)
 
 \subsection{Models and Datasets}
 \label{sec:models}
 
-We evaluate three ungated pretrained base models spanning two distinct model families, hidden
-widths, and tokenizers:
+We evaluate three ungated pretrained base models spanning two families, hidden widths, and tokenizers:
 \begin{itemize}
   \item \texttt{Qwen/Qwen2.5-1.5B}~\citep{qwen2024qwen25}: $L=28$, $d=1536$, $|V|=151{,}665$, tied
-  input/output embeddings.
+  embeddings.
   \item \texttt{Qwen/Qwen2.5-3B}~\citep{qwen2024qwen25}: $L=36$, $d=2048$, $|V|=151{,}665$, tied
   embeddings, SwiGLU intermediate width $11{,}008$.
   \item \texttt{ibm-granite/granite-3.1-2b-base}~\citep{granite2024granite3}: $L=40$, $d=2048$,
@@ -171,10 +167,10 @@ widths, and tokenizers:
 \end{itemize}
 Factual prompts come from \texttt{NeelNanda/counterfact-tracing}~\citep{meng2022locating},
 deduplicated by normalized $(\text{relation\_id}, \text{subject})$. All train, validation, replay,
-and evaluation splits are \textbf{strictly subject-disjoint} (no entity appears in more than one
-split). General generative fluency is evaluated on 48 held-out 128-token chunks from the
-\texttt{Salesforce/wikitext} (\texttt{wikitext-2-raw-v1}) test split~\citep{merity2017pointer},
-with 16 disjoint chunks reserved for replay.
+and evaluation splits are \textbf{strictly subject-disjoint}. General generative fluency is
+evaluated on 48 held-out 128-token chunks from the \texttt{Salesforce/wikitext}
+(\texttt{wikitext-2-raw-v1}) test split~\citep{merity2017pointer}, with 16 disjoint chunks reserved
+for replay.
 
 \subsection{\texttt{PK-1}: Zero-Pair \texttt{lm\_head} Gauge vs.\ Mid-Layer Procrustes}
 \label{sec:pk1-method}
@@ -187,31 +183,29 @@ $N_{\text{val}}=194$, $N_{\text{test}}=293$). Donor and recipient representation
 $z_B \in \R^{d_B}$ are extracted at the final subject token across an 8-point fractional depth grid
 $\{0.05, 0.15, 0.25, 0.30, 0.35, 0.45, 0.65, 0.85\}$.
 
-Given centered training matrices $\tilde{Z}_A \in \R^{N\times d_A}$, $\tilde{Z}_B \in \R^{N\times d_B}$,
-let $U\Sigma V^\top = \tilde{Z}_A^\top \tilde{Z}_B$ be the thin SVD. The orthogonal Procrustes map
-is $R = U V^\top \in \R^{d_A \times d_B}$ ($R^\top R = I$ or $RR^\top = I$ along $d_{\min}$), with
-affine transfer
+Given centered training matrices $\tilde{Z}_A \in \R^{N\times d_A}$, $\tilde{Z}_B \in \R^{N\times d_B}$
+with thin SVD $U\Sigma V^\top = \tilde{Z}_A^\top \tilde{Z}_B$, the orthogonal Procrustes map is
+$R = U V^\top \in \R^{d_A \times d_B}$ with affine transfer
 \begin{equation}
   \hat{z}_B = \mu_B + s \cdot (z_A - \mu_A) R.
   \label{eq:procrustes}
 \end{equation}
-We compare two scale rules: \textbf{Frobenius spread scaling}
-$s_{\mathrm{Frob}} = \|\tilde{Z}_B\|_F / \|\tilde{Z}_A\|_F$ (which matches empirical hypersphere
-radius regardless of angular correlation, as in Plato's Key) versus \textbf{least-squares scaling}
-$s_{\mathrm{LS}} = \tr(\Sigma) / \|\tilde{Z}_A\|_F^2$ (which shrinks $\hat{z}_B$ inward whenever
-alignment is imperfect). To test whether the gauge is globally anchored at the vocabulary boundary,
-we fit a \textbf{zero-pair \texttt{lm\_head} Procrustes map} $R_{\mathrm{lm}}$ exclusively on
-centered \texttt{lm\_head} rows for up to 20,000 exact shared surface-string tokens between the
-donor and recipient tokenizers---using \emph{zero} factual prompts---and apply $R_{\mathrm{lm}}$ at
-the mid-layer with $(\mu_A,\mu_B,s_{\mathrm{Frob}})$ (and also with raw unembedding scale).
+We compare \textbf{Frobenius spread scaling} $s_{\mathrm{Frob}} = \|\tilde{Z}_B\|_F / \|\tilde{Z}_A\|_F$
+against \textbf{least-squares scaling} $s_{\mathrm{LS}} = \tr(\Sigma) / \|\tilde{Z}_A\|_F^2$.
+Because $N_{\text{train}} = 425$--$468 \ll d = 2048$ leaves full-dimension Procrustes
+underdetermined, we also evaluate PCA-regularized Procrustes maps ($k \in \{16, 32, 64, 128, 256, 512\}$)
+and compare zero-pair transfer against \emph{both} the full-dimension and best-PCA supervised maps.
+The \textbf{zero-pair \texttt{lm\_head} map} $R_{\mathrm{lm}}$ is fit exclusively on centered
+\texttt{lm\_head} rows for up to 20,000 exact shared surface-string tokens between donor and
+recipient tokenizers---using \emph{zero} factual prompts---and applied at $(\ell_A^*,\ell_B^*)$
+with mid-layer $(\mu_A,\mu_B,s_{\mathrm{Frob}})$ (and with raw unembedding scale).
 
-Causal transfer accuracy is measured by swapping a donor entity's mapped vector $\hat{z}_B$ into a
-recipient prompt carrying a different test subject from the same relation and checking whether
-greedy next-token decoding flips to the donor's true object. We compare against: (i)~\texttt{self\_swap}
-(same-model ceiling), (ii)~\texttt{mknn\_selected} (selecting $(\ell_A,\ell_B)$ by validation
-mutual 10-NN similarity rather than causal validation accuracy), (iii)~\texttt{ctrl\_shuffled\_facts}
-(Procrustes fit on permuted factual pairs), and (iv)~\texttt{ctrl\_random\_orth} (Haar-random
-orthogonal $R$). Along matched fractional depths $\ell/L$, we track the normalized trace alignment
+Causal transfer accuracy is measured by patching $\hat{z}_B$ into a recipient prompt carrying a
+different test subject from the same relation and checking whether greedy next-token decoding flips
+to the donor's true object. Baselines include \texttt{self\_swap} (same-model ceiling),
+\texttt{mknn\_selected} (selecting $(\ell_A,\ell_B)$ by validation mutual 10-NN similarity),
+\texttt{ctrl\_shuffled\_facts}, and \texttt{ctrl\_random\_orth}. Along matched fractional depths
+$\ell/L$, we also record normalized trace alignment
 \begin{equation}
   \tau(\ell) \;=\; \frac{1}{d_{\min}} \tr\!\big(R_{\mathrm{mid}}(\ell)^\top R_{\mathrm{lm}}\big),
   \qquad d_{\min} = \min(d_A, d_B).
@@ -222,58 +216,56 @@ orthogonal $R$). Along matched fractional depths $\ell/L$, we track the normaliz
 \label{sec:ch1-method}
 
 \paragraph{Dark-memory mining.}
-On a frozen base model, a 0-shot CounterFact miss is classified as a \textbf{verified dark memory}
-if the model either (a)~answers correctly under 3-shot same-relation in-context priming (using 3
-reserved known subjects excluded from all evaluation splits), or (b)~ranks \texttt{target\_true}
-first among up to 50 candidate answers from the same relation in 0-shot logits. Misses failing both
-criteria are classified as \textbf{non-dark misses} (genuinely unknown facts). From the top 6
-relations with abundant misses, we construct strictly subject-disjoint splits:
-\texttt{train\_mistakes} ($25$ dark memories), \texttt{eval\_unseen\_dark} ($100$),
-\texttt{eval\_unseen\_non\_dark} ($60$, specificity control), \texttt{replay\_facts} ($64$ known
-facts), and \texttt{eval\_retained\_facts} ($300$ known facts: $150$ same-relation $+ 150$
-other-relation).
+On a frozen base model, a 0-shot CounterFact miss is labeled a \textbf{verified dark memory} if the
+model either (a)~answers correctly under 3-shot same-relation in-context priming (using 3 reserved
+known subjects excluded from all evaluation splits), or (b)~ranks \texttt{target\_true} first among
+up to 50 candidate answers from the same relation in 0-shot logits. Misses failing both criteria are
+labeled \textbf{non-dark misses}. From the top 6 relations with abundant misses, we build strictly
+subject-disjoint splits: \texttt{train\_mistakes} ($25$ dark memories), \texttt{eval\_unseen\_dark}
+($100$), \texttt{eval\_unseen\_non\_dark} ($60$), \texttt{replay\_facts} ($64$ known facts), and
+\texttt{eval\_retained\_facts} ($300$ known facts: $150$ same-relation $+ 150$ other-relation).
 
-\paragraph{Adapter families (exact parameter matching between LoRA and Cayley).}
-We define two target zones: the \textbf{mid key zone} ($22$--$38\%$ depth; 6 layers: $[8..13]$ in
+\paragraph{Adapter families (parameter-matched LoRA vs.\ Cayley).}
+We compare two depth zones: the \textbf{mid key zone} ($22$--$38\%$ depth; 6 layers: $[8..13]$ in
 \texttt{Qwen2.5-3B}, $[9..14]$ in \texttt{Granite-3.1-2B}) and the \textbf{late readout zone}
 (last 8 layers: $[28..35]$ in \texttt{Qwen2.5-3B}, $[32..39]$ in \texttt{Granite-3.1-2B}).
-All adapters operate on frozen model weights via forward hooks:
+All adapters run on frozen weights via forward hooks:
 \begin{enumerate}
   \item \textbf{Asymmetric Residual LoRA} (\texttt{mid\_lora}, \texttt{late\_lora}):
-  $h' = h + (h A) B$ with $A \in \R^{d \times r}$, $B \in \R^{r \times d}$ ($r=4$, $B$ initialized
-  to $0$, $A \sim \mathcal{N}(0, 0.02^2)$; $2rd = 16{,}384$ params/layer, 192\,KB bf16 across 6 mid
-  layers).
+  $h' = h + (h A) B$ with $A \in \R^{d \times r}$, $B \in \R^{r \times d}$ ($r=4$, $B=0$,
+  $A \sim \mathcal{N}(0, 0.02^2)$; $2rd = 16{,}384$ params/layer, 192\,KB bf16 across 6 mid layers).
   \item \textbf{Exact Woodbury Cayley Orthogonal Rotation} (\texttt{mid\_cayley},
   \texttt{late\_cayley}): with identical parameter count $U, V \in \R^{d \times r}$ ($U=0$,
-  $V \sim \mathcal{N}(0, 0.02^2)$), define skew-symmetric $S = U V^\top - V U^\top = P Q^\top$
-  where $P = [U,\; -V] \in \R^{d \times 2r}$ and $Q = [V,\; U] \in \R^{d \times 2r}$. The exact
-  orthogonal Cayley map $R = (I - \tfrac{1}{2}S)(I + \tfrac{1}{2}S)^{-1}$ is applied in
-  $O(dr^2 + r^3)$ time via the Woodbury identity without materializing a $d\times d$ matrix:
+  $V \sim \mathcal{N}(0, 0.02^2)$), let $S = U V^\top - V U^\top = P Q^\top$ with
+  $P = [U,\; -V]$ and $Q = [V,\; U] \in \R^{d \times 2r}$. The exact orthogonal Cayley map
+  $R = (I - \tfrac{1}{2}S)(I + \tfrac{1}{2}S)^{-1}$ is applied in $O(dr^2 + r^3)$ time via the
+  Woodbury identity:
   \begin{equation}
     h' = h - \big((I_{2r} + \tfrac{1}{2} Q^\top P)^{-1} Q^\top h^\top\big)^\top P^\top.
     \label{eq:woodbury-cayley}
   \end{equation}
   Unit tests verified exact norm preservation $\|h'\|_2 = \|h\|_2$ to $1.91\times 10^{-6}$ max drift.
-  \item \textbf{Late-MLP Binary Neuron Switching} (\texttt{late\_ffn\_switch}, \texttt{CH-1} only):
-  Chantless-style straight-through-estimator (STE) binary masks $m \in \{0,1\}^{d_{\mathrm{ff}}}$
+  \item \textbf{Chantless-style STE Binary Switching Baseline (our config)} (\texttt{late\_ffn\_switch},
+  \texttt{CH-1} only): straight-through-estimator (STE) binary masks $m \in \{0,1\}^{d_{\mathrm{ff}}}$
   gating the input to \texttt{mlp.down\_proj} in layers $[28..35]$ ($88{,}064$ gates, 172\,KB bf16),
-  hard-thresholded to exact $\{0,1\}$ at evaluation.
+  hard-thresholded to $\{0,1\}$ at evaluation under the same KL replay + A-GEM loop (without
+  explicit $L_0$/sparsity regularization or Chantless's exact hyperparameter schedule).
 \end{enumerate}
 
 \paragraph{Replay, A-GEM, and blind controls.}
 At each step, we compute the float32 replay KL gradient $g_{\text{old}} = \nabla (\KL_{\text{facts}} + \KL_{\text{WT}})$
 against frozen base logits and the lesson cross-entropy gradient $g_{\text{new}}$ on the 25 training
 mistakes. Whenever $\langle g_{\text{new}}, g_{\text{old}} \rangle < 0$, A-GEM projects out the
-conflicting component:
-$g_{\text{new}} \leftarrow g_{\text{new}} - \frac{\langle g_{\text{new}}, g_{\text{old}}\rangle}{\|g_{\text{old}}\|^2 + \epsilon} g_{\text{old}}$,
-and steps along $g_{\text{new}} + \lambda_{\text{rep}} g_{\text{old}}$. Every arm is evaluated
-under four blind controls: \texttt{real} (true answers), \texttt{empty} (replay only, zero lesson
-loss), \texttt{flipped} (trained toward \texttt{target\_false}), and \texttt{shuffled} (randomly
-deranged \texttt{target\_true} across the 25 prompts), plus untouched \texttt{base}.
+conflicting component, and the optimizer steps along $g_{\text{new}} + \lambda_{\text{rep}} g_{\text{old}}$.
+Every arm is run under four blind controls: \texttt{real} (true answers), \texttt{empty} (replay
+only, zero lesson loss), \texttt{flipped} (trained toward \texttt{target\_false}), and
+\texttt{shuffled} (randomly deranged \texttt{target\_true} across the 25 prompts), plus untouched
+\texttt{base}. Because \texttt{flipped} trains toward an incorrect candidate of the \emph{same}
+relation, $\Delta_{\mathrm{flp}} = \text{fixes}(\texttt{real}) - \text{fixes}(\texttt{flipped})$
+separates answer-specific repair from generic relation-format nudging.
 
 \paragraph{Residual geometry decomposition (\texttt{CH-1b}).}
-To separate radial shell distortion from tangential rotation directly during inference on both
-\texttt{eval\_unseen\_dark} and \texttt{eval\_wikitext}, hooks record for $\Delta h = h' - h$:
+On both \texttt{eval\_unseen\_dark} and \texttt{eval\_wikitext}, hooks record for $\Delta h = h' - h$:
 \begin{align}
   \delta_{\mathrm{rel}} &= \frac{\|\Delta h\|_2}{\|h\|_2}, &
   \rho_{\mathrm{rad}} &= \frac{\big|\|h'\|_2 - \|h\|_2\big|}{\|h\|_2}, &
@@ -285,7 +277,7 @@ where $\hat{h} = h/\|h\|_2$, and we define the \textbf{input selectivity ratio}
 $\mathcal{S} = \delta_{\mathrm{rel}}(\text{unseen dark}) / \delta_{\mathrm{rel}}(\text{WikiText})$.
 
 %==============================================================================
-\section{Results I: Zero-Pair Vocabulary Gauge and Depth Rotation (\texttt{PK-1})}
+\section{Results I: Cross-Model Vocabulary Gauge (\texttt{PK-1})}
 \label{sec:pk1-results}
 %==============================================================================
 
@@ -295,70 +287,75 @@ self-insertion sanity check $= 98.44\%$ on all pairs; runtime $940.7$\,s on one 
 \begin{table}[t]
 \centering
 \caption{\textbf{\texttt{PK-1} cross-model factual transfer accuracy (\%)} at validation-selected
-layers $(\ell_A^*,\ell_B^*)$ across four directed pairs on \texttt{CounterFact} (subject-disjoint
-test splits). Zero-pair \texttt{lm\_head} Procrustes uses \emph{zero} factual pairs, anchored only
-on 20,000 exact shared surface tokens. Cross-family passive \texttt{mKNN} collapses to
-$0.0$--$0.3\%$.}
+layers $(\ell_A^*,\ell_B^*)$ on subject-disjoint \texttt{CounterFact} test splits. Because
+$N_{\text{train}}=425$--$468 \ll d=2048$ underdetermines full-dim Procrustes, we report zero-pair
+\texttt{lm\_head} transfer against \emph{both} full-dim Frob and best PCA-regularized Procrustes
+($k=256$ on Qwen 1.5B$\to$3B; $k=512$ on the other three pairs). \textbf{Gate outcomes:}
+\texttt{PK1\_REPLICATION = FAIL} ($2/4$ pairs $\ge 0.50\times$ self), \texttt{PK1\_SHELL = FAIL}
+($2/4$ pairs Frob $>$ LS), \texttt{PK1\_GAUGE\_VERDICT = PARTIAL\_GLOBAL\_GAUGE}.}
 \label{tab:pk1}
 \footnotesize
-\setlength{\tabcolsep}{3.5pt}
+\setlength{\tabcolsep}{3.0pt}
 \resizebox{\linewidth}{!}{%
-\begin{tabular}{@{}lccccccccc@{}}
+\begin{tabular}{@{}lccccccccccc@{}}
 \toprule
-Directed pair & $N_{\text{tr}}$ & $(\frac{\ell_A^*}{L_A}\!\to\!\frac{\ell_B^*}{L_B})$ & Self & Frob & LS & \texttt{lm\_head} & $\frac{\text{lm}}{\text{Frob}}$ & \texttt{mKNN} & Shuf / Rand \\
+Directed pair & $N_{\text{tr}}$ & $(\frac{\ell_A^*}{L_A}\!\to\!\frac{\ell_B^*}{L_B})$ & Self & Frob & Best PCA & LS & \texttt{lm\_head} & $\frac{\text{lm}}{\text{Frob}}$ & $\frac{\text{lm}}{\text{PCA}}$ & \texttt{mKNN} & Shuf / Rand \\
 \midrule
-Qwen 3B $\to$ 1.5B      & 425 & $0.86\to 0.67$ & 30.6 & 15.3 & 17.3 &  3.1\,(7.1\textsuperscript{$\dagger$}) & 0.20 & 9.2 & 1.7 / 0.7 \\
-Qwen 1.5B $\to$ 3B      & 425 & $0.85\to 0.46$ & 39.5 & 21.8 & 22.1 & \textbf{16.0} & \textbf{0.73} & 3.7 & 2.4 / 2.0 \\
-Granite 2B $\to$ Qwen 3B & 468 & $0.85\to 0.46$ & 41.6 & 16.4 & 10.2 &  \textbf{6.8} & \textbf{0.42} & \textbf{0.0} & 1.0 / 2.0 \\
-Qwen 3B $\to$ Granite 2B & 468 & $0.34\to 0.15$ & 36.5 & 15.7 & 10.9 &  \textbf{5.1} & \textbf{0.33} & \textbf{0.3} & 1.4 / 1.7 \\
+Qwen 3B $\to$ 1.5B      & 425 & $0.86\to 0.67$ & 30.6 & 15.3 & 17.7 & 17.3 &  3.1\,(7.1\textsuperscript{$\dagger$}) & 0.20 & 0.17 & 9.2 & 1.7 / 0.7 \\
+Qwen 1.5B $\to$ 3B      & 425 & $0.85\to 0.46$ & 39.5 & 21.8 & 23.1 & 22.1 & \textbf{16.0} & 0.73 & 0.69 & 3.7 & 2.4 / 2.0 \\
+Granite 2B $\to$ Qwen 3B & 468 & $0.85\to 0.46$ & 41.6 & 16.4 & 16.4 & 10.2 &  \textbf{6.8} & 0.42 & 0.42 & \textbf{0.0} & 1.0 / 2.0 \\
+Qwen 3B $\to$ Granite 2B & 468 & $0.34\to 0.15$ & 36.5 & 15.7 & 16.4 & 10.9 &  \textbf{5.1} & 0.33 & 0.31 & \textbf{0.3} & 1.4 / 1.7 \\
 \bottomrule
 \end{tabular}}
 \vspace{2pt}
 {\footnotesize \textsuperscript{$\dagger$}Raw unembedding scale reached $7.1\%$ ($0.47\times$ Frob)
-on Qwen 3B $\to$ 1.5B; all three models tie input/output embeddings so \texttt{embed} equals
-\texttt{lm\_head}.}
+on Qwen 3B $\to$ 1.5B; all three models tie embeddings so \texttt{embed} equals \texttt{lm\_head}.}
 \end{table}
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=\linewidth]{figures/fig1_pk1_gauge_depth.pdf}
   \caption{\textbf{\texttt{PK-1} gauge structure across four directed model pairs.}
-  (a)~Test transfer accuracy at $(\ell_A^*,\ell_B^*)$: zero-pair \texttt{lm\_head} recovers
-  20--73\% of supervised Procrustes (3--7$\times$ controls), Frobenius spread scaling beats
-  least-squares cross-family ($+4.8$ to $+6.1$\,pp), and passive \texttt{mKNN} collapses to
-  $0.0$--$0.3\%$ cross-family.
+  (a)~Test transfer accuracy at $(\ell_A^*,\ell_B^*)$: zero-pair \texttt{lm\_head} beats random and
+  shuffled controls $3$--$7\times$ on all four pairs (recovering 20--73\% of full-dim Frob and
+  17--69\% of best-PCA supervised transfer), while passive \texttt{mKNN} collapses to $0.0$--$0.3\%$
+  cross-family.
   (b)~Normalized trace alignment $\tau(\ell)=\frac{1}{d_{\min}}\tr(R_{\mathrm{mid}}(\ell)^\top R_{\mathrm{lm}})$
-  rises monotonically from $0.15$ to $0.85$ fractional depth in all 4/4 pairs.}
+  across matched fractional depth $\ell/L \in [0.05, 0.85]$: $\tau(\ell)$ rises from
+  $0.023\to 0.060$ within Qwen and $0.010\to 0.032$ cross-family (small in absolute magnitude,
+  though consistent across all 4 pairs).}
   \label{fig:pk1}
 \end{figure}
 
-\paragraph{Four clean takeaways from \texttt{PK-1}:}
+\paragraph{Gate accounting and interpretation of \texttt{PK-1}:}
 \begin{enumerate}
-  \item \textbf{Partially global gauge (\texttt{PARTIAL\_GLOBAL\_GAUGE}):} The zero-pair
-  \texttt{lm\_head} map achieves a median $0.371\times$ of supervised mid-layer transfer (range
-  $0.20$--$0.73\times$), outperforming the stronger of \texttt{shuffled} and \texttt{random\_orth}
-  by $3$--$7\times$ on every pair---including across different model families and tokenizers
-  (\texttt{Granite-3.1-2B} $\leftrightarrow$ \texttt{Qwen2.5-3B}).
-  \item \textbf{Monotone depth rotation toward $R_{\mathrm{lm}}$ (4/4 pairs):} As shown in
-  \Cref{fig:pk1}(b), $\tau(\ell)$ increases monotonically from fractional depth $0.15$ to $0.85$
-  in all four pairs: $0.0229 \to 0.0602$ (\texttt{Qwen 3B$\to$1.5B}), $0.0226 \to 0.0601$
-  (\texttt{Qwen 1.5B$\to$3B}), $0.0095 \to 0.0316$ (\texttt{Granite$\to$Qwen}), and
-  $0.0099 \to 0.0319$ (\texttt{Qwen$\to$Granite}). Thus cross-model gauges are anchored partially
-  at the vocabulary boundary and smoothly rotate into readout alignment with depth, extending our
-  single-model readout-rotation measurement~\citep{lunicity2026whatlasted} to cross-family 1.5B--3B
-  models.
-  \item \textbf{Regime-split shell scaling and PCA regularization:} Precommitted gate
-  \texttt{PK1\_SHELL} (Frob $>$ LS on $\ge 3/4$ pairs) formally failed ($2/4$, mean $+2.14$\,pp),
-  but split cleanly by regime: cross-family, Frobenius spread scaling beat LS by $+6.1$\,pp and
-  $+4.8$\,pp (where $s_{\mathrm{LS}}/s_{\mathrm{Frob}} \approx 0.70$ shrinks activations off the
-  recipient shell); within-family with $N_{\text{train}}=425 \ll d$, LS slightly regularized SVD
-  overfitting ($-2.0$, $-0.3$\,pp). Consistent with $N_{\text{train}}<d$, PCA truncation to
-  $k=256$--$512$ matched or exceeded full-dimension Procrustes on $3/4$ pairs ($23.1\%$ vs.\
-  $21.8\%$ on \texttt{Qwen 1.5B$\to$3B}; $17.7\%$ vs.\ $15.3\%$ on \texttt{Qwen 3B$\to$1.5B}).
-  \item \textbf{Passive \texttt{mKNN} fails causally:} Cross-family, mutual 10-NN selects late
-  layers ($0.85 \to 0.85$) where donor states are already formatted for the donor's own readout
-  and recipient factual circuits have closed, yielding \textbf{0.0\%} and \textbf{0.3\%} causal
-  transfer despite high passive similarity ($\text{mKNN}=0.574$).
+  \item \textbf{Two of three gates failed under our small-$N_{\text{train}}$ regime:}
+  \texttt{PK1\_REPLICATION} failed ($2/4$ pairs reached $\ge 0.50\times$ self-swap vs.\ $3/4$
+  required; cross-family pairs reached $0.39\times$ and $0.43\times$), and \texttt{PK1\_SHELL}
+  failed ($2/4$ pairs had Frob $>$ LS, mean $+2.14$\,pp). The primary bottleneck is clear from
+  $N_{\text{train}} = 425$--$468 \ll d = 2048$ (roughly $9\times$ fewer pairs than Plato's Key's
+  $\sim 4{,}000$): full-dimension Procrustes is underdetermined, so PCA truncation to $k=256$--$512$
+  matched or beat full-dimension Frob on $3/4$ pairs ($+1.3$ to $+2.4$\,pp), and LS shrinkage
+  regularized within-family overfitting ($-2.0$, $-0.3$\,pp) while hurting cross-family transfer
+  ($-6.1$, $-4.8$\,pp).
+  \item \textbf{Zero-pair \texttt{lm\_head} transfer survives controls and PCA normalization
+  (\texttt{PARTIAL\_\allowbreak GLOBAL\_\allowbreak GAUGE}):} Because an underdetermined supervised baseline can inflate
+  ratios, we report \texttt{lm\_head} against \emph{both} full-dim Frob (median \textbf{37.1\%},
+  range 20--73\%) and best-PCA supervised Procrustes (median \textbf{36.5\%}, range 17--69\%).
+  Crucially, even on an absolute basis, zero-pair $R_{\mathrm{lm}}$ beats the stronger of
+  \texttt{shuffled} and \texttt{random\_orth} controls by \textbf{3--7$\times$} on every pair
+  (3.1--16.0\% vs.\ 1.7--2.4\%), including cross-family (\texttt{Granite-3.1-2B} $\leftrightarrow$
+  \texttt{Qwen2.5-3B}).
+  \item \textbf{Depth alignment toward $R_{\mathrm{lm}}$:} Across matched fractional depths
+  $\ell/L \in [0.15, 0.85]$, $\tau(\ell)$ rises monotonically from $0.023 \to 0.060$ within Qwen
+  and from $0.010 \to 0.032$ cross-family (\Cref{fig:pk1}(b)). Rising alignment toward the output
+  layer is qualitatively expected because late layers feed \texttt{lm\_head}, and the absolute
+  values of $\tau(\ell)$ remain modest (small compared to $1$, though above the zero-mean random
+  orthogonal scale). The more informative test is therefore the causal mid-layer transfer above
+  controls in \Cref{tab:pk1}.
+  \item \textbf{Passive \texttt{mKNN} fails causally cross-family:} Cross-family, mutual 10-NN
+  selects late layers ($0.85 \to 0.85$, $\text{mKNN}=0.574$) where recipient factual circuits have
+  already closed, yielding \textbf{0.0\%} and \textbf{0.3\%} causal transfer.
 \end{enumerate}
 
 %==============================================================================
@@ -368,77 +365,78 @@ on Qwen 3B $\to$ 1.5B; all three models tie input/output embeddings so \texttt{e
 
 On \texttt{Qwen/Qwen2.5-3B} across the top 6 CounterFact relations
 (\texttt{P413, P17, P30, P937, P449, P27}), \textbf{55.6\%} of 0-shot misses ($942/1{,}694$)
-qualified as verified dark memories---nearly identical to Plato's Key's reported $56\%$ rate.
-Untouched base scored $0/100$ on \texttt{eval\_unseen\_dark}, $297/300$ ($99.0\%$) on
-\texttt{eval\_retained\_facts}, and WikiText-2 PPL $18.683$. \Cref{tab:ch1} and
-\Cref{fig:ch1} report the 5-arm $\times$ 4-control comparison trained on 25 dark mistakes.
+qualified as verified dark memories (matching Plato's Key's $56\%$). Untouched base scored $0/100$
+on \texttt{eval\_unseen\_dark}, $297/300$ ($99.0\%$) on \texttt{eval\_retained\_facts}, and
+WikiText-2 PPL $18.683$. \Cref{tab:ch1} and \Cref{fig:ch1} report the 5-arm $\times$ 4-control
+comparison.
 
 \begin{table}[t]
 \centering
-\caption{\textbf{\texttt{CH-1} on \texttt{Qwen/Qwen2.5-3B} (25 dark mistakes, 60 steps, constant
-AdamW $\text{lr}=3\times 10^{-3}$ for continuous arms, $5\times 10^{-2}$ for STE switches).}
-Chantless-style late binary FFN switching collapses WikiText-2 fluency ($\KL=0.430$, $31.4\%$ rows
-zeroed). Moving rank-4 edits to the mid key zone cuts broken facts $2.6$--$3.0\times$. The
-\texttt{empty} column exposes the bf16 batch-mismatch AdamW artifact corrected in \texttt{CH-1b}.}
+\caption{\textbf{\texttt{CH-1} on \texttt{Qwen/Qwen2.5-3B} (25 dark mistakes, 60 steps, single seed
+$s=42$, constant AdamW $\text{lr}=3\times 10^{-3}$ continuous, $5\times 10^{-2}$ STE).}
+$\Delta_{\mathrm{flp}} = \text{real} - \text{flipped}$ isolates answer-specific repair above
+relation-format nudging. \texttt{late\_ffn\_switch} is our unregularized Chantless-style STE
+configuration (without explicit sparsity penalty). The \texttt{empty} column exposes the bf16
+batch-mismatch AdamW artifact eliminated in \texttt{CH-1b}.}
 \label{tab:ch1}
 \footnotesize
-\setlength{\tabcolsep}{3.5pt}
+\setlength{\tabcolsep}{3.0pt}
 \resizebox{\linewidth}{!}{%
-\begin{tabular}{@{}lccccccccc@{}}
+\begin{tabular}{@{}lcccccccccc@{}}
 \toprule
-Arm & Layers & Size & Dark (/100) & E / F / S & Non-dark & Ret (brk/300) & Net & WT KL (empty) & WT Top-1 \\
+Arm & Layers & Size & Dark & E / F / S & $\Delta_{\mathrm{flp}}$ & ND & Ret (brk/300) & Net & WT KL (empty) & WT Top-1 \\
 \midrule
-\texttt{late\_ffn\_switch} & 28--35 & 172\,KB & \textbf{66} & 1 / 21 / 16 & 5/60 & 88.0\% (36) & $+30$ & \textbf{0.43035} (0.0137) & \textbf{70.2\%} \\
-\texttt{late\_lora}        & 28--35 & 256\,KB & 46 & 6 / 12 / 10 & 4/60 & 86.3\% (41) & $+5$  & 0.01637 (0.0093) & 94.1\% \\
-\texttt{late\_cayley}      & 28--35 & 256\,KB & 43 & 4 / 6 / 3   & 4/60 & 88.0\% (36) & $+7$  & 0.02395 (0.0194) & 92.6\% \\
+\texttt{late\_ffn\_switch}\textsuperscript{$\ast$} & 28--35 & 172\,KB & \textbf{66} & 1 / 21 / 16 & $+45$ & 5/60 & 88.0\% (36) & $+30$ & \textbf{0.43035} (0.0137) & \textbf{70.2\%} \\
+\texttt{late\_lora}        & 28--35 & 256\,KB & 46 & 6 / 12 / 10 & $+34$ & 4/60 & 86.3\% (41) & $+5$  & 0.01637 (0.0093) & 94.1\% \\
+\texttt{late\_cayley}      & 28--35 & 256\,KB & 43 & 4 / 6 / 3   & $+37$ & 4/60 & 88.0\% (36) & $+7$  & 0.02395 (0.0194) & 92.6\% \\
 \midrule
-\texttt{mid\_lora}         &  8--13 & 192\,KB & \textbf{40} & 2 / 19 / 14 & 3/60 & \textbf{94.7\% (16)} & \textbf{$+24$} & \textbf{0.01021} (0.0076) & \textbf{94.9\%} \\
-\texttt{mid\_cayley}       &  8--13 & 192\,KB & \textbf{29} & 3 / 9 / 16  & \textbf{1/60} & \textbf{96.0\% (12)} & \textbf{$+17$} & 0.01965 (0.0172) & 93.4\% \\
+\texttt{mid\_lora}         &  8--13 & 192\,KB & 40 & 2 / 19 / 14 & $+21$ & 3/60 & \textbf{94.7\% (16)} & $+24$ & \textbf{0.01021} (0.0076) & \textbf{94.9\%} \\
+\texttt{mid\_cayley}       &  8--13 & 192\,KB & 29 & 3 / 9 / 16  & $+20$ & \textbf{1/60} & \textbf{96.0\% (12)} & $+17$ & 0.01965 (0.0172) & 93.4\% \\
 \bottomrule
 \end{tabular}}
+\vspace{2pt}
+{\footnotesize \textsuperscript{$\ast$}Our unregularized Chantless-style STE switching baseline
+(zeroed $31.4\%$ of late FFN rows); does not reproduce Chantless's full sparsity/regularization
+schedule.}
 \end{table}
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=\linewidth]{figures/fig2_ch1_pareto.pdf}
   \caption{\textbf{\texttt{CH-1} Pareto frontier and blind \texttt{empty}-control audit.}
-  (a)~On \texttt{Qwen2.5-3B}, Chantless-style \texttt{late\_ffn\_switch} unlocks 66/100 unseen dark
+  (a)~On \texttt{Qwen2.5-3B}, our unregularized STE late-FFN switch baseline unlocks 66/100 dark
   memories only by zeroing 31.4\% of late FFN rows, pushing WikiText-2 KL $42\times$ higher than
   \texttt{mid\_lora}.
   (b)~Our blind \texttt{empty} control revealed that unmatched replay batch sizes + constant-LR
   AdamW injected $7.6$--$19.4\times 10^{-3}$\,nats KL and 11--19 broken facts even at zero lesson
   loss (hitting Cayley $2.3\times$ harder). Fixing batch parity + dead-zone guard + cosine LR
-  eliminated this artifact completely in \texttt{CH-1b} ($0.00000$\,nats on all 8 arm$\times$model
-  runs).}
+  eliminated this artifact completely in \texttt{CH-1b} ($0.00000$\,nats on all 8 runs).}
   \label{fig:ch1}
 \end{figure}
 
-Three findings stand out from \texttt{CH-1}:
+Three takeaways emerge from \texttt{CH-1}:
 \begin{enumerate}
-  \item \textbf{Donor-free dark-memory self-repair works and is highly selective ($8$--$17\times$):}
-  With 25 mistakes and no second LLM, \texttt{mid\_lora} unlocks $40.0\%$ of unseen dark memories
-  vs.\ $5.0\%$ of unseen non-dark misses from the same relations ($8\times$ selectivity), and
-  \texttt{mid\_cayley} unlocks $29.0\%$ vs.\ $1.7\%$ ($17.4\times$ selectivity)---all well above
-  the \texttt{empty}, \texttt{flipped}, and \texttt{shuffled} controls.
-  \item \textbf{Late binary FFN switching collapses fluency:}
-  \texttt{late\_ffn\_switch} fixed $66/100$ dark memories only by zeroing $27{,}650/88{,}064$
-  (\textbf{31.4\%}) of late FFN rows, driving WikiText-2 KL to $0.430$\,nats ($42\times$ worse than
-  \texttt{mid\_lora}), top-1 agreement down to $70.2\%$, and PPL from $18.68 \to 27.22$. This
-  confirms our prior finding that late-layer MLPs in pretrained transformers are dense open-vocabulary
-  composers rather than sparse fact slots~\citep{lunicity2026whatlasted}.
-  \item \textbf{Methodological catch from the \texttt{empty} control:}
-  All five arms passed \texttt{CH1\_\allowbreak FIXES\_\allowbreak ABOVE\_\allowbreak CONTROLS} and
-  \texttt{CH1\_\allowbreak DARK\_\allowbreak SELECTIVE}, yet
-  $0/5$ cleared raw $97\%$ factual retention (verdict: \texttt{PARTIAL}). Inspecting \texttt{empty}
-  (zero lesson loss) immediately exposed why: precomputing reference replay log-probs in batches of
-  64/4 while evaluating replay in training slices of 16/2 produced $O(10^{-4})$ bf16 cuBLAS rounding
-  differences even at exact adapter identity. Constant-LR AdamW ($\text{lr}=3\times 10^{-3}$)
-  normalized those tiny $O(10^{-5})$ rounding gradients into full $\pm 3\times 10^{-3}$ steps on
-  every coordinate, oscillating around the $\KL=0$ basin and breaking $11$--$19$ facts with zero
-  lesson signal. Worse, because Cayley's rank-$2r$ Jacobian is active in both $U$ and $V$ once
-  perturbed, the artifact hit Cayley $2.3\times$ harder ($0.0172$ vs.\ $0.0076$\,nats in
-  \texttt{empty}). Subtracting \texttt{empty} left \texttt{mid\_cayley} and \texttt{mid\_lora}
-  with nearly identical net KL ($+0.0024$ vs.\ $+0.0026$\,nats), motivating a clean re-test.
+  \item \textbf{Donor-free dark-memory self-repair exceeds controls, with a sizable
+  \texttt{flipped}-control component:} With 25 mistakes and no second LLM, \texttt{mid\_lora}
+  unlocked $40/100$ unseen dark memories vs.\ $3/60$ ($5.0\%$) non-dark misses, and
+  \texttt{mid\_cayley} unlocked $29/100$ vs.\ $1/60$ ($1.7\%$). Notably, \texttt{flipped} alone
+  unlocked $6$--$21/100$ dark memories despite training toward the \emph{wrong} answer, showing
+  that part of any raw fix rate reflects generic relation-format nudging; answer-specific gain
+  above \texttt{flipped} ($\Delta_{\mathrm{flp}}$) remains $+20$ to $+37$\,pp across continuous arms.
+  \item \textbf{Unregularized STE late-MLP switching collapses fluency:} Under our matched replay
+  objective without explicit sparsity regularization, \texttt{late\_ffn\_switch} zeroed
+  $27{,}650/88{,}064$ (\textbf{31.4\%}) of late FFN rows, driving WikiText-2 KL to $0.430$\,nats,
+  top-1 agreement to $70.2\%$, and PPL from $18.68 \to 27.22$. This demonstrates how fragile
+  unregularized late-MLP binary pruning is, though it should be read as a failure of our
+  unregularized STE configuration rather than an exhaustive reproduction of Chantless's tuned
+  regularization schedule.
+  \item \textbf{Optimizer bug caught by the \texttt{empty} control:} Every arm failed raw
+  $97\%$ retention (\texttt{PARTIAL}). The zero-lesson \texttt{empty} control exposed why:
+  precomputing reference replay log-probs in batches of 64/4 while evaluating replay in training
+  slices of 16/2 produced $O(10^{-4})$ bf16 cuBLAS rounding differences at exact identity.
+  Constant-LR AdamW ($\text{lr}=3\times 10^{-3}$) normalized those $O(10^{-5})$ rounding gradients
+  into full $\pm 3\times 10^{-3}$ coordinate steps, breaking $11$--$19$ facts at zero lesson loss
+  and hitting Cayley's rank-$2r$ Jacobian $2.3\times$ harder ($0.0172$ vs.\ $0.0076$\,nats).
 \end{enumerate}
 
 %==============================================================================
@@ -446,47 +444,49 @@ Three findings stand out from \texttt{CH-1}:
 \label{sec:ch1b-results}
 %==============================================================================
 
-In \texttt{CH-1b}, we eliminated the \texttt{CH-1} optimizer artifact identically across all four
+In \texttt{CH-1b}, we eliminated the \texttt{CH-1} optimizer bug identically across all four
 continuous arms (\texttt{mid\_lora}, \texttt{mid\_cayley}, \texttt{late\_lora},
 \texttt{late\_cayley}) by: (i)~precomputing reference replay log-probs on the \emph{exact} fixed
 16-item fact and 2-item WikiText batch tensors used in training, (ii)~zeroing $g_{\text{old}}$
-whenever $\KL_{\text{replay}} < 10^{-5}$, and (iii)~using a 5-step warmup plus cosine LR decay
-($1.5\times 10^{-3} \to 10^{-5}$, $\lambda_{\text{rep}} = 2.0$, 60 steps). We ran both
+whenever $\KL_{\text{replay}} < 10^{-5}$, and (iii)~applying a 5-step warmup plus cosine LR decay
+($1.5\times 10^{-3} \to 10^{-5}$, $\lambda_{\text{rep}} = 2.0$, 60 steps). Both
 \texttt{Qwen/Qwen2.5-3B} (\texttt{cuda:0}, $279.9$\,s) and \texttt{ibm-granite/granite-3.1-2b-base}
-(\texttt{cuda:1}, $276.9$\,s; dark-memory rate $41.3\%$, $930/2{,}254$ misses) in parallel.
+(\texttt{cuda:1}, $276.9$\,s; dark-memory rate $41.3\%$, $930/2{,}254$ misses) ran in parallel on
+seed $s=42$.
 
 \paragraph{Spotless \texttt{empty} controls.}
-Sanity gate \texttt{CH1B\_EMPTY\_CLEAN\_ALL} passed on \textbf{8/8 arm$\times$model runs}
-(\Cref{fig:ch1}(b)): every arm logged $\KL_{\text{step0}} = 0.0\times 10^0$, $\KL_{\text{WT}}(\text{empty}) = 0.00000$,
-top-1 agreement $= 1.0000$, and $0$ extra broken facts above untouched base.
+\texttt{CH1B\_EMPTY\_CLEAN\_ALL} passed on \textbf{8/8 arm$\times$model runs}
+(\Cref{fig:ch1}(b)): every arm logged $\KL_{\text{step0}} = 0.0\times 10^0$,
+$\KL_{\text{WT}}(\text{empty}) = 0.00000$, top-1 $= 1.0000$, and $0$ extra broken facts above base.
 
 \begin{table}[t]
 \centering
-\caption{\textbf{\texttt{CH-1b} noise-free $2\times 2$ factorial across two model families.}
+\caption{\textbf{\texttt{CH-1b} noise-free $2\times 2$ factorial across two model families (single
+seed $s=42$, $N=100$ dark / $N=300$ retained).}
 Untouched base retained $292/300$ ($97.33\%$, $\text{brk}=8$) on \texttt{Granite-3.1-2B} and
-$293/300$ ($97.67\%$, $\text{brk}=7$) on \texttt{Qwen2.5-3B} (batch-pad bf16 flips); ``Ret vs.\
-base'' reports retention relative to untouched base ($+\Delta\text{brk}$ extra facts broken).
-Across both families, unconstrained rank-4 LoRA is already $99.9\%$ tangential ($E_{\mathrm{rad}}
-\le 0.001$) and cuts WikiText-2 KL by \textbf{42--43\%} vs.\ Cayley in the mid key zone.}
+$293/300$ ($97.67\%$, $\text{brk}=7$) on \texttt{Qwen2.5-3B}. We report both raw precommitted net
+gain ($\text{dark}-\text{brk}$) and base-adjusted net gain ($\text{dark}-\Delta\text{brk}$), plus
+answer-specific gain $\Delta_{\mathrm{flp}} = \text{real}-\text{flipped}$. \textbf{Gate verdict:}
+\texttt{PARTIAL} on both models (see \Cref{sec:ch1b-depth}).}
 \label{tab:ch1b}
 \footnotesize
-\setlength{\tabcolsep}{3.2pt}
+\setlength{\tabcolsep}{2.7pt}
 \resizebox{\linewidth}{!}{%
-\begin{tabular}{@{}lccccccccc@{}}
+\begin{tabular}{@{}lccccccccccc@{}}
 \toprule
-Model / Arm & Dark & E/F/S & ND & Ret (vs.\ base, $+\Delta$brk) & WT KL $\downarrow$ & Top-1 $\uparrow$ & $\mathcal{S}=\frac{\delta_{\text{dark}}}{\delta_{\text{WT}}}$ & $\theta_{\text{WT}}$ & $E_{\text{rad}}^{\text{WT}}$ \\
+Model / Arm & Dark & E/F/S & $\Delta_{\mathrm{flp}}$ & ND & Ret ($+\Delta$brk) & Net (adj) & WT KL $\downarrow$ & Top-1 $\uparrow$ & $\mathcal{S}=\frac{\delta_{\text{dark}}}{\delta_{\text{WT}}}$ & $\theta_{\text{WT}}$ & $E_{\text{rad}}^{\text{WT}}$ \\
 \midrule
-\multicolumn{10}{l}{\textit{\texttt{ibm-granite/granite-3.1-2b-base} ($L=40$; mid $[9..14]$, late $[32..39]$; dark frac $41.3\%$)}}\\
-\texttt{mid\_lora}    & \textbf{46} & 0/19/15 & \textbf{7/60} & 96.0\% (98.6\%, $+4$) & \textbf{0.00919} & \textbf{94.7\%} & \textbf{1.13$\times$} & \textbf{1.28$^\circ$} & 0.0008 \\
-\texttt{mid\_cayley}  & \textbf{45} & 0/22/11 & 8/60 & \textbf{96.7\% (99.3\%, $+2$)} & 0.01577 & 93.3\% & 1.03$\times$ & 1.83$^\circ$ & 0.0003 \\
-\texttt{late\_lora}   & 36 & 0/11/7  & 8/60 & 94.7\% (97.3\%, $+8$) & 0.03007 & 94.9\% & 1.01$\times$ & 1.06$^\circ$ & 0.0010 \\
-\texttt{late\_cayley} & 40 & 0/12/12 & 8/60 & 95.7\% (98.3\%, $+5$) & 0.02964 & 94.1\% & 1.03$\times$ & 1.35$^\circ$ & 0.0002 \\
+\multicolumn{12}{l}{\textit{\texttt{ibm-granite/granite-3.1-2b-base} ($L=40$; mid $[9..14]$, late $[32..39]$; dark frac $41.3\%$)}}\\
+\texttt{mid\_lora}    & \textbf{46} & 0/19/15 & $+27$ & 7/60 & 96.0\% ($+4$) & $+34$ ($+42$) & \textbf{0.00919} & 94.7\% & \textbf{1.13$\times$} & \textbf{1.28$^\circ$} & 0.0008 \\
+\texttt{mid\_cayley}  & 45 & 0/22/11 & $+23$ & 8/60 & \textbf{96.7\% ($+2$)} & \textbf{$+35$ ($+43$)} & 0.01577 & 93.3\% & 1.03$\times$ & 1.83$^\circ$ & 0.0003 \\
+\texttt{late\_lora}   & 36 & 0/11/7  & $+25$ & 8/60 & 94.7\% ($+8$) & $+20$ ($+28$) & 0.03007 & \textbf{94.9\%} & 1.01$\times$ & 1.06$^\circ$ & 0.0010 \\
+\texttt{late\_cayley} & 40 & 0/12/12 & $+28$ & 8/60 & 95.7\% ($+5$) & $+27$ ($+35$) & 0.02964 & 94.1\% & 1.03$\times$ & 1.35$^\circ$ & 0.0002 \\
 \midrule
-\multicolumn{10}{l}{\textit{\texttt{Qwen/Qwen2.5-3B} ($L=36$; mid $[8..13]$, late $[28..35]$; dark frac $55.7\%$)}}\\
-\texttt{mid\_lora}    & \textbf{22} & 1/11/1  & 4/60 & \textbf{96.7\% (99.0\%, $+3$)} & \textbf{0.00530} & \textbf{96.0\%} & \textbf{2.03$\times$} & \textbf{1.27$^\circ$} & 0.0006 \\
-\texttt{mid\_cayley}  & \textbf{22} & 1/14/3  & \textbf{1/60} & \textbf{96.7\% (99.0\%, $+3$)} & 0.00934 & 94.9\% & 1.70$\times$ & 1.73$^\circ$ & 0.0003 \\
-\texttt{late\_lora}   & 44 & 1/21/8  & 4/60 & 92.0\% (94.2\%, $+17$) & 0.00547 & 96.5\% & 1.65$\times$ & 0.84$^\circ$ & 0.0004 \\
-\texttt{late\_cayley} & 42 & 1/25/7  & 5/60 & 93.0\% (95.2\%, $+14$) & 0.00730 & 95.9\% & 1.47$\times$ & 1.09$^\circ$ & 0.0002 \\
+\multicolumn{12}{l}{\textit{\texttt{Qwen/Qwen2.5-3B} ($L=36$; mid $[8..13]$, late $[28..35]$; dark frac $55.7\%$)}}\\
+\texttt{mid\_lora}    & 22 & 1/11/1  & $+11$ & 4/60 & \textbf{96.7\% ($+3$)} & $+12$ ($+19$) & \textbf{0.00530} & 96.0\% & \textbf{2.03$\times$} & \textbf{1.27$^\circ$} & 0.0006 \\
+\texttt{mid\_cayley}  & 22 & 1/14/3  & $+8$  & \textbf{1/60} & \textbf{96.7\% ($+3$)} & $+12$ ($+19$) & 0.00934 & 94.9\% & 1.70$\times$ & 1.73$^\circ$ & 0.0003 \\
+\texttt{late\_lora}   & \textbf{44} & 1/21/8  & $+23$ & 4/60 & 92.0\% ($+17$) & $+20$ ($+27$) & 0.00547 & \textbf{96.5\%} & 1.65$\times$ & 0.84$^\circ$ & 0.0004 \\
+\texttt{late\_cayley} & 42 & 1/25/7  & $+17$ & 5/60 & 93.0\% ($+14$) & \textbf{$+21$ ($+28$)} & 0.00730 & 95.9\% & 1.47$\times$ & 1.09$^\circ$ & 0.0002 \\
 \bottomrule
 \end{tabular}}
 \end{table}
@@ -495,57 +495,67 @@ Model / Arm & Dark & E/F/S & ND & Ret (vs.\ base, $+\Delta$brk) & WT KL $\downar
   \centering
   \includegraphics[width=\linewidth]{figures/fig3_ch1b_crossfamily.pdf}
   \caption{\textbf{\texttt{CH-1b} cross-family self-repair results (\texttt{Granite-3.1-2B} top;
-  \texttt{Qwen2.5-3B} bottom).}
-  On \texttt{Granite-3.1-2B}, mid key-zone edits sweep late readout edits on all three axes
-  simultaneously: more unseen dark memories fixed ($45$--$46$ vs.\ $36$--$40$), $2\times$ fewer
-  extra facts broken ($+2$--$4$ vs.\ $+5$--$8$), and $1.9$--$3.3\times$ lower WikiText-2 KL. On
-  \texttt{Qwen2.5-3B}, mid layers cut extra broken facts $4.7$--$5.7\times$ ($+3$ vs.\ $+14$--$17$)
-  with $99.3$--$100\%$ other-relation retention and $\KL=0.00530$ for \texttt{mid\_lora}.}
+  \texttt{Qwen2.5-3B} bottom; single seed $s=42$).}
+  On \texttt{Granite-3.1-2B}, mid key-zone edits outperform late edits on fixes ($45$--$46$ vs.\
+  $36$--$40$), extra broken facts ($+2$--$4$ vs.\ $+5$--$8$), and WikiText-2 KL ($0.0092$--$0.0158$
+  vs.\ $0.0296$--$0.0301$). On \texttt{Qwen2.5-3B}, mid layers substantially reduce collateral
+  factual damage ($+3$ vs.\ $+14$--$17$ extra broken), while late layers achieve higher raw fixes
+  ($42$--$44$ vs.\ $22$) and higher net gain ($+20$--$21$ vs.\ $+12$).}
   \label{fig:ch1b}
 \end{figure}
 
-\subsection{Cross-Family Key-Zone Advantage and Honest Gate Accounting}
+\subsection{Complete Gate Accounting: Collateral Damage vs.\ Net Gain}
 \label{sec:ch1b-depth}
 
-\Cref{tab:ch1b} and \Cref{fig:ch1b} establish two clear cross-family patterns:
-\begin{itemize}
-  \item \textbf{Mid key zone sweeps every metric on \texttt{Granite-3.1-2B}:} Placing the rank-4
-  adapter in layers $[9..14]$ unlocks \emph{more} unseen dark memories ($46/100$ LoRA, $45/100$
-  Cayley) than late layers $[32..39]$ ($36$--$40/100$), breaks \textbf{$2.0$--$2.5\times$ fewer}
-  extra facts ($+2$ Cayley, $+4$ LoRA vs.\ $+5$--$8$ late), and cuts WikiText-2 KL by
-  \textbf{$1.9$--$3.3\times$} ($0.00919$ vs.\ $0.03007$ for LoRA).
-  \item \textbf{Mid key zone cuts factual collateral damage $4.7$--$5.7\times$ on
-  \texttt{Qwen2.5-3B}:} Layers $[8..13]$ break only $+3$ extra facts above untouched base
-  ($99.0\%$ true retention; $100.0\%$ on other-relation facts for \texttt{mid\_lora} and $99.3\%$
-  for \texttt{mid\_cayley}), compared to $+17$ (\texttt{late\_lora}) and $+14$
-  (\texttt{late\_cayley}). Under $\lambda_{\text{rep}}=2.0$ and cosine decay, mid layers on
-  \texttt{Qwen2.5-3B} traded fix volume ($22/100$ vs.\ $42$--$44/100$ late, or $40/100$ at higher LR
-  in \texttt{CH-1}) for near-zero collateral damage ($\KL=0.00530$, top-1 $=96.03\%$).
-  \item \textbf{Formal precommitted verdict (\texttt{PARTIAL}):} We report precommitted gates
-  strictly without post-hoc adjustment. Both models scored \texttt{PARTIAL} because untouched base
-  started at $97.67\%$ ($293/300$, Qwen) and $97.33\%$ ($292/300$, Granite) due to bf16 batch-padding
-  sensitivity between mining and evaluation; consequently \texttt{mid\_lora} and \texttt{mid\_cayley}
-  landed at $96.67\%$ ($290/300$)---missing raw $97.0\%$ by \textbf{one single fact} while achieving
-  \textbf{99.0\%} (Qwen) and \textbf{99.3\%} (Granite) true retention relative to untouched base.
-\end{itemize}
+Both models scored \texttt{PARTIAL} on \texttt{CH-1b} for \textbf{three distinct reasons}, not
+merely base batch-padding sensitivity:
+\begin{enumerate}
+  \item \textbf{Factual retention gate ($\ge 97.0\%$ raw):} Untouched base scored $97.33\%$
+  ($292/300$, Granite) and $97.67\%$ ($293/300$, Qwen) due to batch-padding bf16 flips between
+  mining and eval. Mid-layer arms landed at $96.0$--$96.7\%$ raw ($+2$ to $+4$ extra broken facts
+  above base, i.e., $98.6$--$99.3\%$ relative retention).
+  \item \textbf{WikiText top-1 agreement gate ($\ge 96.0\%$):} Three of four mid-layer runs missed
+  this gate independently of factual retention: Granite \texttt{mid\_lora} ($94.7\%$), Granite
+  \texttt{mid\_cayley} ($93.3\%$), and Qwen \texttt{mid\_cayley} ($94.9\%$). Only Qwen
+  \texttt{mid\_lora} ($96.03\%$) met the top-1 threshold.
+  \item \textbf{Model-dependent depth trade-off (late beat mid on Qwen net gain):}
+  On \texttt{Granite-3.1-2B}, mid layers beat late layers across fixes ($45$--$46$ vs.\ $36$--$40$),
+  collateral damage ($+2$--$4$ vs.\ $+5$--$8$ extra broken), net gain ($+34$--$35$ vs.\ $+20$--$27$),
+  and WikiText KL ($0.0092$--$0.0158$ vs.\ $0.0296$--$0.0301$). On \texttt{Qwen2.5-3B}, however,
+  mid layers achieved much lower collateral factual damage ($+3$ vs.\ $+14$--$17$ extra broken),
+  while late layers unlocked twice as many unseen dark memories ($42$--$44$ vs.\ $22$,
+  $\Delta_{\mathrm{flp}} = +17$--$23$ vs.\ $+8$--$11$) and won on both raw net gain ($+20$--$21$
+  vs.\ $+12$) and base-adjusted net gain ($+27$--$28$ vs.\ $+19$). Thus, mid-layer editing
+  consistently reduces collateral factual damage across both models, but does not unconditionally
+  dominate net gain on \texttt{Qwen2.5-3B} under this replay weight ($\lambda_{\text{rep}}=2.0$).
+\end{enumerate}
+
+\paragraph{Statistical caveat on single-seed counts.}
+Because \texttt{CH-1b} uses one seed ($s=42$) on $N=100$ dark and $N=300$ retained items, small
+count gaps---such as $45$ vs.\ $46$ fixes on Granite ($\pm 9.8$ binomial 95\% half-width) or $+2$
+vs.\ $+4$ extra broken facts---lie well inside sampling noise. Likewise, the exact collateral-damage
+ratios ($+2$--$4$ vs.\ $+5$--$17$) should be treated as directional single-seed evidence pending
+multi-seed confidence intervals. By contrast, the continuous token-averaged geometry metrics below
+($\theta_{\mathrm{WT}}$, $E_{\mathrm{rad}}$, $\KL_{\mathrm{WT}}$) average over $6{,}096$ held-out
+WikiText tokens ($48\times 127$) across 6--8 layers and exhibit a large, consistent effect in both
+model families.
 
 \subsection{Why Unconstrained LoRA Beats Exact Cayley Rotation: Antisymmetric Recoil}
 \label{sec:recoil}
 
-The most informative surprise of \texttt{CH-1b} is that \emph{even after completely removing the
-\texttt{CH-1} optimizer artifact}, unconstrained \texttt{mid\_lora} beat exact orthogonal
-\texttt{mid\_cayley} on WikiText-2 KL by \textbf{42--43\%} on both model families ($0.00530$ vs.\
+The cleanest, most consistent finding of \texttt{CH-1b} is that \emph{after completely removing the
+\texttt{CH-1} optimizer bug}, unconstrained \texttt{mid\_lora} beat exact orthogonal
+\texttt{mid\_cayley} on WikiText-2 KL by \textbf{42--43\%} in both model families ($0.00530$ vs.\
 $0.00934$ on Qwen, a $1.76\times$ penalty; $0.00919$ vs.\ $0.01577$ on Granite, a $1.72\times$
-penalty), while matching or beating it on unseen dark-memory fixes ($46$ vs.\ $45$ on Granite;
-$22$ vs.\ $22$ on Qwen). Our geometric telemetry (\Cref{fig:recoil}) pinpoints the exact
-two-part mechanism.
+penalty), while matching it on unseen dark fixes ($46$ vs.\ $45$ on Granite; $22$ vs.\ $22$ on
+Qwen). Direct geometric telemetry (\Cref{fig:recoil}) isolates the exact mechanism.
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=\linewidth]{figures/fig4_recoil_geometry.pdf}
   \caption{\textbf{Mechanistic decomposition of LoRA vs.\ Cayley in \texttt{CH-1b}.}
   (a)~Unconstrained rank-4 LoRA puts only $0.04$--$0.10\%$ of its update energy into the radial
-  direction ($99.9\%$ pure tangential rotation), yet rotates off-task WikiText tokens by
+  direction ($99.9\%$ tangential rotation), yet rotates off-task WikiText tokens by
   $1.36$--$1.43\times$ smaller angles than Cayley ($1.27$--$1.28^\circ$ vs.\ $1.73$--$1.83^\circ$ in
   mid layers).
   (b)~Moving from asymmetric LoRA ($\circ$) to skew-symmetric Cayley ($\triangle$) simultaneously
@@ -556,8 +566,8 @@ two-part mechanism.
 
 \begin{proposition}[High-Dimensional Tangentiality and Antisymmetric Recoil]
 \label{prop:recoil}
-Let $h \in \R^d$ be a residual state with isotropic direction $\hat{h} = h / \|h\|_2$ in high
-dimension $d \gg r$, and consider rank-$r$ updates of small angle $\eta \ll 1$:
+Let $h \in \R^d$ be a residual state with unit direction $\hat{h} = h / \|h\|_2$ in high dimension
+$d \gg r$, and consider rank-$r$ updates of small angle $\eta \ll 1$:
 \begin{enumerate}
   \item \textbf{Natural tangentiality of low-rank LoRA:} For an asymmetric update
   $\Delta h_{\mathrm{LoRA}} = B A^\top h$ ($A, B \in \R^{d \times r}$) with generically aligned read
@@ -580,34 +590,31 @@ dimension $d \gg r$, and consider rank-$r$ updates of small angle $\eta \ll 1$:
   the active input subspace doubles from $\dim\mathrm{col}(A) = r$ to
   $\dim(\mathrm{col}(U)\oplus\mathrm{col}(V)) = 2r$, raising expected off-task perturbation variance
   by a factor of $\approx 2$ (angle factor $\approx \sqrt{2} \approx 1.41\times$) relative to an
-  asymmetric LoRA adapter that matches $+v(u^\top h)$ with $A^\top h_{\mathrm{WT}} \approx 0$.
+  asymmetric LoRA adapter that matches $+v(u^\top h)$ while keeping $A^\top h_{\mathrm{WT}} \approx 0$.
 \end{enumerate}
 \end{proposition}
 
-\Cref{fig:recoil} confirms both predictions quantitatively to two significant figures:
+\Cref{fig:recoil} matches both predictions quantitatively:
 \begin{itemize}
   \item \textbf{Measured radial energy fraction of \texttt{mid\_lora}:} $E_{\mathrm{rad}}^{\mathrm{WT}} = 0.0006$
   ($0.06\%$) on \texttt{Qwen2.5-3B} and $0.0008$ ($0.08\%$) on \texttt{Granite-3.1-2B}---even lower
   than the isotropic $r/d \approx 0.2\%$ bound because KL replay actively suppresses radial drift.
   \item \textbf{Measured off-task angle inflation of Cayley vs.\ LoRA:}
   $1.73^\circ / 1.27^\circ = \mathbf{1.36\times}$ on Qwen mid layers and
-  $1.83^\circ / 1.28^\circ = \mathbf{1.43\times}$ on Granite mid layers---closely matching the
-  theoretical $\sqrt{2} \approx 1.41\times$ recoil prediction of \Cref{prop:recoil}! Because small
-  output KL scales quadratically with logit perturbation ($\KL \propto \theta_{\mathrm{WT}}^2$), a
-  $1.36$--$1.43\times$ angle inflation predicts a $1.85$--$2.04\times$ KL ratio, closely matching the
-  observed $\mathbf{1.72}$--$\mathbf{1.76\times}$ WikiText-2 KL penalty on both models.
+  $1.83^\circ / 1.28^\circ = \mathbf{1.43\times}$ on Granite mid layers---bracketing the theoretical
+  $\sqrt{2} \approx 1.41\times$ recoil prediction of \Cref{prop:recoil}. Since small output KL scales
+  quadratically with logit perturbation ($\KL \propto \theta_{\mathrm{WT}}^2$), a $1.36$--$1.43\times$
+  angle inflation predicts a $1.85$--$2.04\times$ KL ratio, closely matching the observed
+  $\mathbf{1.72}$--$\mathbf{1.76\times}$ WikiText-2 KL penalty on both families.
 \end{itemize}
 
-\begin{remark}[Residual trade-off on factual specificity]
-While asymmetric \texttt{mid\_lora} wins decisively on general generative fluency ($-42$ to $-43\%$
-WikiText KL) and input selectivity ($2.03\times$ vs.\ $1.70\times$ on Qwen; $1.13\times$ vs.\
-$1.03\times$ on Granite), exact \texttt{mid\_cayley} still edged \texttt{mid\_lora} slightly on
-factual specificity ($+2$ vs.\ $+4$ extra broken facts on Granite; $1/60$ vs.\ $4/60$ non-dark
-misses flipped on Qwen; $+14$ vs.\ $+17$ broken in Qwen late layers). A direct corollary of
-\Cref{prop:recoil} is a \textbf{non-recoil tangential adapter}: asymmetric $\Delta h = B(A^\top h)$
-constrained by $B^\top A = 0$ (strictly zero linear-order radial drift on the active subspace
-\emph{without} coupling $B$ back into the read operator). Testing $B^\top A = 0$ under multi-round
-continual repair (\texttt{CH-2}) is the natural follow-up.
+\begin{remark}[Non-recoil tangential adapters]
+\Cref{prop:recoil} predicts that if one wants strict linear-order tangentiality \emph{without} the
+$\sqrt{2}$ recoil tax, the right constraint is not skew-symmetry ($S^\top = -S$), but an
+\textbf{asymmetric orthogonal-read/write adapter} $\Delta h = B(A^\top h)$ with $B^\top A = 0$,
+which decouples the read subspace $\mathrm{col}(A)$ from the write subspace $\mathrm{col}(B)$ while
+eliminating radial components on the active subspace. Testing $B^\top A = 0$ across multiple seeds
+and continual repair rounds (\texttt{CH-2}) is the natural follow-up.
 \end{remark}
 
 %==============================================================================
@@ -615,44 +622,56 @@ continual repair (\texttt{CH-2}) is the natural follow-up.
 \label{sec:discussion}
 %==============================================================================
 
-Taken together, \texttt{PK-1}, \texttt{CH-1}, and \texttt{CH-1b} unify Plato's Key and Chantless
-inside a single depth-stratified picture of transformer inference:
+Taken together, \texttt{PK-1}, \texttt{CH-1}, and \texttt{CH-1b} provide a candid empirical audit of
+two recent factual-geometry proposals and isolate one clean geometric mechanism:
 \begin{enumerate}
-  \item \textbf{Mid-layer keys vs.\ late-layer readouts:} Cross-model coordinate gauges are anchored
-  partially in the shared vocabulary (\texttt{lm\_head}, median $37.1\%$ of supervised transfer with
-  zero factual pairs) and rotate monotonically toward the readout basis with depth ($4/4$ pairs).
-  Correspondingly, factual repair behaves very differently by depth: late-MLP binary switching
-  destroys fluency by ablating $31.4\%$ of dense late readout neurons ($\KL=0.430$), late continuous
-  edits break $2.0$--$5.7\times$ more held-out facts than mid edits, and mid-layer key-zone edits
-  ($22$--$38\%$ depth) unlock $22$--$46\%$ of unseen dark memories from just 25 mistakes while
-  retaining $98.6$--$99.3\%$ of base-recalled facts.
-  \item \textbf{Controls over narrative:} Our blind \texttt{empty} control caught an insidious
-  bf16 batch-size + constant-AdamW failure mode that would otherwise have misattributed $0.017$\,nats
-  of optimizer noise to Cayley geometry. Likewise, directly measuring $E_{\mathrm{rad}}$ and
-  $\theta_{\mathrm{WT}}$ overturned our initial preference for Cayley rotations in favor of a
-  sharper, quantitatively verified mechanism (antisymmetric recoil, \Cref{prop:recoil}).
+  \item \textbf{What survived:} Zero-pair \texttt{lm\_head} Procrustes transfers well above
+  shuffled/random controls ($3$--$7\times$) even cross-family while passive \texttt{mKNN} collapses
+  to $0.0$--$0.3\%$; donor-free dark-memory self-repair from 25 mistakes works above
+  \texttt{flipped} and \texttt{shuffled} controls; mid-layer edits consistently incur lower
+  collateral factual damage than late edits; and \textbf{antisymmetric recoil} (\Cref{prop:recoil})
+  quantitatively explains why unconstrained rank-4 LoRA (already $99.9\%$ tangential) cuts
+  off-task WikiText KL by $42$--$43\%$ relative to exact Cayley rotation across both Qwen and
+  Granite.
+  \item \textbf{What failed or narrowed:} \texttt{PK-1} failed both replication ($2/4$) and shell
+  scaling ($2/4$) at $N_{\text{train}}=425$--$468 < d$; \texttt{CH-1b} scored \texttt{PARTIAL}
+  because 3/4 mid runs missed the $96\%$ WikiText top-1 bar and late layers beat mid layers on Qwen
+  net gain; and the \texttt{flipped} control unlocked 11--25/100 dark memories on its own, showing
+  that roughly half of raw dark-memory recovery comes from generic relation-format nudging rather
+  than answer-specific recall.
+  \item \textbf{Methodological lesson:} Running a zero-loss \texttt{empty} control caught a subtle
+  bf16 batch-size + constant-AdamW artifact that broke 11--19 facts and injected up to $0.019$\,nats
+  of KL noise. Any replay-guarded fine-tuning or distillation loop should verify $\KL_{\text{empty}} = 0$
+  using identical batch shapes before interpreting geometry differences.
 \end{enumerate}
 
 \paragraph{Limitations.}
-First, \texttt{PK-1} used $N_{\text{train}}=425$--$468$ shared recalled facts ($< d$), lower than
-Plato's Key's $\sim 4{,}000$-fact regime; our PCA curve confirms that larger training sets would
-raise absolute supervised accuracy without changing the monotone depth-rotation or zero-pair
-\texttt{lm\_head} conclusions. Second, \texttt{CH-1} and \texttt{CH-1b} evaluate a single repair
-episode (25 mistakes) and greedy next-token accuracy on CounterFact plus held-out WikiText-2 KL/PPL;
-cumulative forgetting over 5--10 sequential repair episodes (\texttt{CH-2}) and open-ended
-generation quality remain to be tested. Third, untouched base models exhibited $2.3$--$2.7\%$
-batch-padding argmax flips between mining and evaluation in \texttt{CH-1b}, causing both mid-layer
-arms to miss the raw $97.0\%$ gate by a single fact despite $99.0$--$99.3\%$ retention relative to
-base; future runs should freeze identical eval padding during base screening.
+\begin{itemize}
+  \item \textbf{Single seed and sample size:} All \texttt{CH-1}/\texttt{CH-1b} runs used a single
+  seed ($s=42$) on $N=100$ unseen dark and $N=300$ retained facts. Small count differences (e.g.,
+  45 vs.\ 46 fixes or $+2$ vs.\ $+4$ broken facts) lie inside binomial noise; multi-seed runs with
+  confidence intervals are needed to firm up exact mid-vs-late collateral ratios.
+  \item \textbf{Underdetermined \texttt{PK-1} regime:} $N_{\text{train}}=425$--$468 \ll d=2048$
+  underdetermines full-dimension Procrustes; larger shared-fact pools ($\ge 4{,}000$) are needed for
+  a full replication of Plato's Key's absolute transfer rates.
+  \item \textbf{Chantless baseline fidelity:} \texttt{late\_ffn\_switch} in \texttt{CH-1} tested
+  unregularized STE binary gating under our replay objective and does not exhaustively reproduce
+  Chantless's sparsity regularization or tuned hyperparameters.
+  \item \textbf{Single episode and precommit verification:} We evaluated one 25-mistake repair
+  episode on greedy next-token accuracy plus WikiText-2 KL/PPL rather than multi-round continual
+  editing or open-ended generation, and our precommit files were committed alongside results in the
+  initial public release rather than cryptographically hashed before launch.
+\end{itemize}
 
 \paragraph{Conclusion.}
-Cross-model factual subspaces are partially vocabulary-anchored and rotate monotonically with depth,
-and dark memories can be unlocked locally from a handful of mistakes without any donor model. The
-cleanest self-repair operator is neither late-MLP binary switching (which collapses fluency) nor
-skew-symmetric orthogonal rotation (which pays a $\sqrt{2}$ antisymmetric recoil tax on off-task
-text), but an \textbf{asymmetric low-rank residual update in the mid-layer key zone ($22$--$38\%$
-depth)}---which is naturally $99.9\%$ tangential in high dimension while keeping read and write
-subspaces cleanly decoupled.
+Cross-model factual gauges retain measurable zero-pair vocabulary signal ($3$--$7\times$ above
+controls) even where small-sample supervised replication falls short, and donor-free mid-layer
+self-repair substantially lowers collateral factual damage relative to late-layer edits while
+leaving a real fix-count vs.\ retention trade-off on \texttt{Qwen2.5-3B}. Most sharply, our
+geometric decomposition shows that low-rank residual LoRA is already $99.9\%$ tangential in high
+dimension ($r \ll d$), whereas skew-symmetric Cayley rotation pays a predictable $\sqrt{2}$
+antisymmetric recoil tax on off-task text---making asymmetric (or $B^\top A=0$ non-recoil)
+mid-layer updates the cleaner operator for surgical self-repair.
 
 \bibliographystyle{plainnat}
 \bibliography{refs}
