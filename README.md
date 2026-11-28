@@ -1,80 +1,95 @@
-# Rotating Gauges and Antisymmetric Recoil
+# Antisymmetric Recoil in Low-Rank Factual Editing
 
-**Empirical Tests of Cross-Model Factual Alignment and Key-Zone Dark-Memory Self-Repair**  
+**with Empirical Tests of Plato's Key and Chantless**  
 *Texture / Anthony D'Onofrio (LUNICITY AI) — November 2026*
 
-[**Read the Paper (PDF)**](paper/main.pdf) · [**Gate Specs**](precommits/) · [**Raw JSON Results**](results/) · [**Experiment Scripts**](scripts/)
+[**Read the Paper (PDF)**](paper/main.pdf) · [**Precommit & Gate Specs**](precommits/) · [**Raw JSON Results**](results/) · [**Experiment Scripts**](scripts/)
 
 ---
 
 ## Summary
 
-Single-seed ($s=42$) empirical tests of two recent factual-geometry proposals—[**Plato's Key**](https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key) (cross-model mid-layer Procrustes alignment & dark memories) and [**Chantless**](https://github.com/DeusExperiments/chantless) (continual self-repair via late-MLP binary neuron switching)—evaluated with explicit gates, four blind controls (`base`, `empty`, `flipped`, `shuffled`), and direct residual geometry decomposition across `Qwen2.5-1.5B`, `Qwen2.5-3B`, and `ibm-granite/granite-3.1-2b-base`.
+Orthogonal parameterizations such as skew-symmetric Cayley rotations are widely motivated as norm-preserving alternatives to LoRA for protecting pretrained geometry during targeted edits. Across three open-weight base models from two families (`Qwen2.5-1.5B`, `Qwen2.5-3B`, and `ibm-granite/granite-3.1-2b-base`), we find the opposite for surgical factual editing—and prove why via a **publicly pre-registered matched-footprint, 3-seed control (`CH-1c`, commit [`879dbbd`](https://github.com/textureai/keyzone-repair/tree/precommit-ch1c), tag `precommit-ch1c`, pushed strictly prior to GPU launch)**:
 
-### Gate Outcomes & Headline Findings (Including Failures)
+### Headline Findings & Upfront Gate Outcomes (Including Failures)
 
-1. **`PK-1` (Cross-model gauge alignment) — 2 of 3 gates failed:**
-   - **Failed `PK1_REPLICATION`** ($2/4$ pairs reached $\ge 0.50\times$ self-swap; $3/4$ required) and **failed `PK1_SHELL`** ($2/4$ pairs had Frobenius $>$ least-squares). With $N_{\text{train}}=425$--$468 \ll d=2048$, full-dim Procrustes is underdetermined.
-   - **Passed `PARTIAL_GLOBAL_GAUGE`:** A zero-pair orthogonal map $R_{\mathrm{lm}}$ fit solely on 20,000 exact shared surface-vocabulary rows of `lm_head` (zero factual pairs) retained a median **37.1%** of full-dim transfer (**36.5%** of PCA-regularized transfer; range 17–69%, **3–7×** above shuffled/random controls), even cross-family (`Granite-3.1-2B ↔ Qwen2.5-3B`).
-   - Across matched fractional depths $\ell/L \in [0.15, 0.85]$, trace alignment $\tau(\ell)$ rises from $0.023 \to 0.060$ (within Qwen) and $0.010 \to 0.032$ (cross-family); passive `mKNN` layer selection collapses to **0.0%–0.3%** cross-family transfer.
+1. **Antisymmetric Recoil (`CH-1c`) — `ANTISYMMETRIC_RECOIL_CONFIRMED` on both families (6/6 model × seed pairs):**
+   - In high dimension ($r \ll d=2048$), unconstrained low-rank LoRA is already **99.9% tangential** ($E_{\mathrm{rad}} = 0.04\%\text{--}0.11\%$), leaving almost no radial distortion for exact orthogonality to remove.
+   - Enforcing skew-symmetry ($S = UV^\top - VU^\top$) locks the write subspace $V$ back into the read operator via the conjugate recoil term $-U(V^\top h)$.
+   - **Ruling out the $2r$-vs.-$r$ active-rank confounder:** Even at **matched active input dimension** (and *half* the parameters of LoRA!), Cayley inflates off-task WikiText-2 KL by **2.88×** (Qwen) / **2.29×** (Granite) at $d_{\mathrm{act}}=4$ (`Cayley r=2` vs. `LoRA r=4`), and by **1.85×** (Qwen) / **1.60×** (Granite) at $d_{\mathrm{act}}=8$ (`Cayley r=4` vs. `LoRA r=8`), with **1.21–1.42×** wider off-task rotation angles across 6/6 seeds.
+   - Doubling unconstrained LoRA rank ($r=4\to 8$, $d_{\mathrm{act}}=4\to 8$) instead leaves WikiText-2 KL flat or **lower** (**0.92×** Qwen, **1.07×** Granite) while raising dark-memory fixes.
+   - Direct activation measurements confirm that Cayley's conjugate recoil term $\|U(V^\top h)\|$ matches its intended write term $\|V(U^\top h)\|$ almost 1:1 (**balance `0.86–0.96`** across all 6 Cayley arms).
 
-2. **`CH-1` & `CH-1b` (Key-zone self-repair) — `PARTIAL` on both models; mid layers lower collateral damage:**
-   - Training a **192 KB rank-4** mid-layer adapter on 25 dark-memory mistakes (no donor LLM) unlocked **22–46/100** unseen dark memories (**+8 to +27 pp** above the `flipped`-label control, which itself unlocked 11–25/100 via generic relation-format nudging).
-   - In `CH-1`, our unregularized Chantless-style STE binary switching configuration fixed `66/100` only by zeroing **31.4%** (`27,650 / 88,064`) of late FFN rows, collapsing WikiText-2 fluency (`KL = 0.430` nats, top-1 `70.2%`, PPL `18.7 → 27.2`). *(Reflects our unregularized STE config, not Chantless's tuned sparsity schedule.)*
-   - In noise-free `CH-1b`, mid key-zone edits (`22–38%` depth) lowered collateral factual damage (`+2–4` vs. `+5–17` extra broken facts out of 300 above base), sweeping late edits on `Granite-3.1-2B`. However, both models scored **`PARTIAL`**: 3/4 mid runs missed the $\ge 96\%$ WikiText top-1 gate (`93.3–94.9%`), and on `Qwen2.5-3B` late layers beat mid layers on net gain (`+20–21` vs. `+12` raw; `+27–28` vs. `+19` base-adjusted). All `CH-1`/`CH-1b` counts are single-seed ($s=42$, $N=100$ dark / $N=300$ retained); multi-seed replication is needed for tight confidence intervals on small count gaps.
+2. **Dark-Memory Self-Repair across Depth & 3 Seeds (`CH-1`, `CH-1b`, `CH-1c`):**
+   - Training a **192–384 KB** mid-layer LoRA adapter on 25 dark-memory mistakes (zero donor LLM) unlocks **32.3–36.3/100** unseen dark memories on `Qwen2.5-3B` and **46.0–49.0/100** on `Granite-3.1-2B` (3-seed means; **+18.3 to +24.3 pp** above the `flipped`-label control; `CH1C_REAL_ABOVE_FLIPPED_ALL = PASS` on 12/12 model × arm cells).
+   - Mid-layer edits (`22–38%` depth) cut collateral broken facts relative to late layers (`78–100%`) on **11/12** paired model × arm × seed runs (**6/6** for LoRA: `+3.3±2.5` vs. `+12.7±3.8` Qwen; `+7.3±3.1` vs. `+12.7±5.0` Granite; **5/6** for Cayley, missing strict 3/3 on Granite). However, late layers consistently fix more dark memories on `Qwen2.5-3B` (`52.0±6.9` vs. `32.3±10.0`).
+   - In `CH-1`, our unregularized [**Chantless**](https://github.com/DeusExperiments/chantless)-style STE binary switching baseline fixed `66/100` only by zeroing **31.4%** (`27,650 / 88,064`) of late FFN rows, collapsing WikiText-2 fluency (`KL = 0.430` nats, top-1 `70.2%`). *(Reflects our unregularized STE config, not Chantless's tuned sparsity schedule.)*
+   - **Blind `empty`-control audit:** In `CH-1`, unmatched bf16 replay batch sizes + constant-LR AdamW broke `11–19` facts at zero lesson loss. Exact batch parity + a zero-KL guard + cosine LR eliminated this completely across all **20/20** `CH-1b` + `CH-1c` `empty` checks (`KL = 0.00000`, `0` extra broken facts).
 
-3. **Antisymmetric Recoil (Proposition 1) — why unconstrained LoRA beats exact Cayley rotation on fluency:**
-   - Unconstrained rank-4 residual LoRA already puts **99.9%** of its update energy tangentially (`radial_energy_frac = 0.06%–0.08%`).
-   - Enforcing skew-symmetric Cayley rotation ($S = UV^\top - VU^\top$) couples the write subspace $V$ back into the read operator ($v \mapsto -u$), doubling the active input subspace ($2r$ vs. $r$), inflating off-task WikiText rotation angles by **1.36–1.43×** (`1.73–1.83°` vs. `1.27–1.28°`, matching the theoretical $\sqrt{2} \approx 1.41\times$ prediction), and raising WikiText-2 KL by **1.72–1.76×** across both model families.
-
-4. **Methodological audit (`empty` control):**
-   - In `CH-1`, our blind zero-lesson `empty` control caught that bf16 batch-size mismatches (`64/4` vs. `16/2`) + constant-LR AdamW broke `11–19` facts and injected `0.0076–0.0194` nats KL at zero loss. Exact batch-matched replay + a zero-KL guard + cosine LR eliminated this completely in `CH-1b` (`empty` WT KL = `0.00000`, top-1 = `1.0000` on all 8/8 arm×model runs).
+3. **Plato's Key Stress Test (`PK-1`) — 2 of 3 gates failed:**
+   - Testing [**Plato's Key**](https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key) at $N_{\text{train}}=425\text{--}468 \ll d=2048$: **failed `PK1_REPLICATION`** ($2/4$ pairs $\ge 0.50\times$ self-swap) and **failed `PK1_SHELL`** ($2/4$ Frob $>$ LS).
+   - **Passed `PARTIAL_GLOBAL_GAUGE`:** A zero-pair orthogonal map $R_{\mathrm{lm}}$ fit solely on 20,000 exact shared surface-vocabulary rows of `lm_head` retained a median **37.1%** of full-dim (**36.5%** of best-PCA) supervised transfer (**3–7×** above shuffled/random controls), while passive `mKNN` layer selection collapsed to **0.0–0.3%** cross-family.
 
 ---
 
 ## Key Figures
 
-### Cross-Model Vocabulary Gauge & Depth Alignment (`PK-1`)
-![PK-1 cross-model transfer and depth alignment](paper/figures/fig1_pk1_gauge_depth.png)
+### Antisymmetric Recoil at Matched Active Input Dimension (`CH-1c`, 3 Seeds)
+![CH-1c matched-footprint antisymmetric recoil and direct conjugate verification](paper/figures/fig1_antisymmetric_recoil.png)
 
-### Antisymmetric Recoil: High-Dimensional Tangentiality vs. Skew-Symmetric Cayley (`CH-1b`)
-![CH-1b antisymmetric recoil and radial vs tangential decomposition](paper/figures/fig4_recoil_geometry.png)
+### 3-Seed Cross-Family Dark-Memory Self-Repair (`CH-1c`)
+![CH-1c 3-seed cross-family dark-memory repair and WikiText fluency](paper/figures/fig3_ch1c_3seed_repair.png)
 
 ---
 
-## Cross-Family Summary (`CH-1b`, Noise-Free 2×2 Factorial, Seed 42)
+## Matched-Footprint Recoil Table (`CH-1c`, Seeds `42, 43, 44`)
 
-| Model / Arm | Dark (/100) | Controls (`E / F / S`) | `real − flp` | Non-Dark (/60) | Ret (`+Δbrk` vs. base) | Net (adj) | WT KL ↓ | WT Top-1 ↑ | Selectivity `d_dark / d_wt` | WT Angle | Radial `E_rad` |
-|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **Granite-3.1-2B** — `mid_lora` | **46** | `0 / 19 / 15` | `+27` | 7 | `96.0%` (`+4`) | `+34` (`+42`) | **`0.00919`** | `94.7%` | **`1.13×`** | **`1.28°`** | `0.0008` |
-| **Granite-3.1-2B** — `mid_cayley` | 45 | `0 / 22 / 11` | `+23` | 8 | **`96.7%` (`+2`)** | **`+35` (`+43`)** | `0.01577` | `93.3%` | `1.03×` | `1.83°` | `0.0003` |
-| Granite-3.1-2B — `late_lora` | 36 | `0 / 11 / 7` | `+25` | 8 | `94.7%` (`+8`) | `+20` (`+28`) | `0.03007` | **`94.9%`** | `1.01×` | `1.06°` | `0.0010` |
-| Granite-3.1-2B — `late_cayley` | 40 | `0 / 12 / 12` | `+28` | 8 | `95.7%` (`+5`) | `+27` (`+35`) | `0.02964` | `94.1%` | `1.03×` | `1.35°` | `0.0002` |
-| **Qwen2.5-3B** — `mid_lora` | 22 | `1 / 11 / 1` | `+11` | 4 | **`96.7%` (`+3`)** | `+12` (`+19`) | **`0.00530`** | `96.0%` | **`2.03×`** | **`1.27°`** | `0.0006` |
-| **Qwen2.5-3B** — `mid_cayley` | 22 | `1 / 14 / 3` | `+8` | **1** | **`96.7%` (`+3`)** | `+12` (`+19`) | `0.00934` | `94.9%` | `1.70×` | `1.73°` | `0.0003` |
-| Qwen2.5-3B — `late_lora` | **44** | `1 / 21 / 8` | `+23` | 4 | `92.0%` (`+17`) | `+20` (`+27`) | `0.00547` | **`96.5%`** | `1.65×` | `0.84°` | `0.0004` |
-| Qwen2.5-3B — `late_cayley` | 42 | `1 / 25 / 7` | `+17` | 5 | `93.0%` (`+14`) | **`+21` (`+28`)** | `0.00730` | `95.9%` | `1.47×` | `1.09°` | `0.0002` |
+| Comparison | Active Input Dim | Qwen2.5-3B Angle | Qwen2.5-3B WT KL | Granite-3.1-2B Angle | Granite-3.1-2B WT KL |
+|---|---:|---:|---:|---:|---:|
+| **Matched $d_{\mathrm{act}}=4$:** `mid_cayley_r2` / `mid_lora_r4` | 4 vs. 4 | **1.21 ± 0.05×** | **2.88×** (`3.02±1.10×`) | **1.42 ± 0.01×** | **2.29×** (`2.30±0.14×`) |
+| **Matched $d_{\mathrm{act}}=8$:** `mid_cayley_r4` / `mid_lora_r8` | 8 vs. 8 | **1.25 ± 0.02×** | **1.85×** (`1.84±0.10×`) | **1.23 ± 0.01×** | **1.60×** (`1.62±0.24×`) |
+| **Pure rank control:** `mid_lora_r8` / `mid_lora_r4` | 8 vs. 4 | 1.06 ± 0.08× | **0.92×** (`0.95±0.17×`) | 1.15 ± 0.03× | 1.07× (`1.07±0.07×`) |
 
-*(Untouched base retained `292/300` on Granite and `293/300` on Qwen; `Net` = `dark − brk`, `adj` = `dark − Δbrk`.)*
+## 3-Seed Self-Repair Summary (`CH-1c`, Mean ± SD over Seeds `42, 43, 44`)
+
+| Model / Arm | `d_act` (Size) | Dark (/100) | `real − flp` | Shuf | Extra Brk (/300) | Ret (%) | WT KL (×10⁻³) ↓ | WT Top-1 (%) ↑ | WT Angle | Radial `E_rad` |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **Qwen** `mid_lora_r4` | 4 (192 KB) | `32.3±10.0` | `+18.3±7.5` | `7.3±5.5` | **`+3.3±2.5`** | **`97.1±0.5`** | `5.22±1.22` | `96.0±0.2` | `1.31±0.11°` | `0.0006` |
+| **Qwen** `mid_cayley_r2` | 4 (96 KB) | `27.7±7.8` | `+7.0±7.5` | `9.7±6.1` | `+4.7±4.0` | `96.7±0.7` | `15.05±3.02` | `94.2±0.6` | `1.59±0.17°` | `0.0003` |
+| **Qwen** `mid_lora_r8` | 8 (384 KB) | `36.3±12.9` | `+19.7±13.6` | `7.7±5.5` | `+5.7±0.6` | `96.3±0.6` | **`4.81±0.34`** | **`96.3±0.1`** | `1.39±0.02°` | `0.0006` |
+| **Qwen** `mid_cayley_r4` | 8 (192 KB) | `30.0±8.5` | `+13.3±7.6` | `12.0±8.2` | `+4.7±2.1` | `96.7±0.0` | `8.89±1.10` | `94.9±0.2` | `1.73±0.04°` | `0.0003` |
+| Qwen `late_lora_r4` | 4 (256 KB) | **`52.0±6.9`** | **`+28.0±6.2`** | `8.7±0.6` | `+12.7±3.8` | `94.0±1.9` | `7.03±1.59` | `96.1±0.3` | `0.86±0.02°` | `0.0004` |
+| Qwen `late_cayley_r4` | 8 (256 KB) | `51.0±8.2` | `+25.0±8.0` | `10.7±3.5` | `+13.0±1.0` | `93.9±0.8` | `8.33±0.95` | `95.6±0.2` | `1.12±0.02°` | `0.0002` |
+| **Granite** `mid_lora_r4` | 4 (192 KB) | `46.0±5.0` | `+21.7±9.2` | `15.0±3.0` | `+7.3±3.1` | `95.7±0.3` | **`8.89±0.97`** | `95.0±0.6` | `1.25±0.03°` | `0.0008` |
+| **Granite** `mid_cayley_r2` | 4 (96 KB) | `45.0±8.2` | `+19.0±3.6` | `16.3±4.5` | `+8.3±6.1` | `95.3±1.5` | `20.32±1.08` | `92.7±0.1` | `1.78±0.04°` | `0.0004` |
+| **Granite** `mid_lora_r8` | 8 (384 KB) | **`49.0±4.6`** | `+24.3±4.0` | `15.7±2.5` | **`+5.0±5.0`** | **`96.4±1.0`** | `9.52±1.55` | **`95.0±0.5`** | `1.44±0.05°` | `0.0011` |
+| **Granite** `mid_cayley_r4` | 8 (192 KB) | `46.0±2.6` | `+20.0±2.6` | `15.3±3.8` | `+7.3±6.8` | `95.7±1.7` | `15.19±0.55` | `93.6±0.3` | `1.78±0.06°` | `0.0003` |
+| Granite `late_lora_r4` | 4 (256 KB) | `44.0±6.9` | `+28.3±4.2` | `8.0±1.0` | `+12.7±5.0` | `93.9±1.1` | `23.25±10.26` | `95.0±0.5` | `1.07±0.02°` | `0.0010` |
+| Granite `late_cayley_r4` | 8 (256 KB) | `45.7±6.0` | **`+30.0±7.2`** | `12.0±3.0` | `+10.7±4.9` | `94.6±1.0` | `23.08±9.82` | `94.5±0.4` | `1.38±0.06°` | `0.0002` |
 
 ---
 
 ## Reproduction
 
-### Regenerate all 4 paper figures from the committed JSONs (CPU, ~3 seconds)
+### Regenerate all 4 paper figures from committed JSONs (CPU, ~3 seconds)
 ```bash
 python3 scripts/generate_figures.py
 ```
 
 ### Re-run the GPU experiments (1× or 2× 48 GB GPU, PyTorch + Transformers + Datasets)
 ```bash
+# CH-1c (pre-registered at commit 879dbbd / tag precommit-ch1c):
+# Matched-footprint recoil controls + 3-seed replication (~15 min in parallel on 2x L40)
+python3 scripts/ch1c_recoil_multiseed.py --model_id Qwen/Qwen2.5-3B --tag qwen3b --output_dir out_ch1c --device cuda:0 --seeds 42,43,44
+python3 scripts/ch1c_recoil_multiseed.py --model_id ibm-granite/granite-3.1-2b-base --tag granite2b --output_dir out_ch1c --device cuda:1 --seeds 42,43,44
+
 # PK-1: Zero-pair lm_head gauge vs. mid-layer Procrustes (~15 min on 1x L40)
 python3 scripts/pk1_depth_gauge.py --output_dir out_pk1 --device cuda:0
 
 # CH-1: 5-arm comparison incl. unregularized STE late-FFN switches (~7 min on 1x L40)
 python3 scripts/ch1_keyzone_repair.py --model_id Qwen/Qwen2.5-3B --output_dir out_ch1 --device cuda:0
 
-# CH-1b: Noise-free 2x2 factorial across Qwen2.5-3B and Granite-3.1-2B (~5 min in parallel on 2x L40)
+# CH-1b: Single-seed noise-free 2x2 factorial (~5 min in parallel on 2x L40)
 python3 scripts/ch1b_keyzone_repair.py --model_id Qwen/Qwen2.5-3B --tag qwen3b --output_dir out_ch1b --device cuda:0
 python3 scripts/ch1b_keyzone_repair.py --model_id ibm-granite/granite-3.1-2b-base --tag granite2b --output_dir out_ch1b --device cuda:1
 ```
@@ -89,8 +104,8 @@ cd paper && latexmk -pdf main.tex
 ## Citation
 
 ```bibtex
-@misc{donofrio2026keyzonerepair,
-  title        = {Rotating Gauges and Antisymmetric Recoil: Empirical Tests of Cross-Model Factual Alignment and Key-Zone Dark-Memory Self-Repair},
+@misc{donofrio2026antisymmetricrecoil,
+  title        = {Antisymmetric Recoil in Low-Rank Factual Editing, with Empirical Tests of Plato's Key and Chantless},
   author       = {D'Onofrio, Anthony},
   year         = {2026},
   month        = nov,
