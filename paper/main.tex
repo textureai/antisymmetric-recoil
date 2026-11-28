@@ -59,8 +59,14 @@ Cayley still inflates off-task WikiText-2 KL by \textbf{2.88$\times$} (Qwen) and
 rotation angles across 6/6 model$\times$seed pairs. Doubling unconstrained LoRA rank
 ($r=4\to 8$, $d_{\mathrm{act}}=4\to 8$) instead leaves WikiText-2 KL flat or lower
 (\textbf{0.92$\times$} Qwen, \textbf{1.07$\times$} Granite), while direct activation measurements
-confirm that Cayley's conjugate recoil term $\|U(V^\top h)\|$ matches its intended write term
-$\|V(U^\top h)\|$ closely (balance $0.86$--$0.96$).
+confirm that Cayley's two linear-order conjugate terms match closely in norm (balance
+$0.86$--$0.96$). A follow-up directional sensitivity and causal term-ablation diagnostic
+(\texttt{CH-1d}) explains why KL rises faster than $\theta_{\mathrm{WT}}^2$ (up to
+\textbf{2.06$\times$} higher $\KL/\theta^2$): raw subspace sensitivity is only $1.04$--$1.20\times$
+random, whereas the working Cayley half $-U(V^\top h)$ performs 66--81\% of factual repairs and
+its dead-weight conjugate $+V(U^\top h)$ fixes only 6--7/100 yet alone inflicts
+$7.7$--$17.6\times 10^{-3}$\,nats of WikiText-2 KL---eroding the $4.3$--$7.6\times$ cross-layer
+replay suppression that unconstrained LoRA achieves.
 
 We embed this mechanism inside two empirical stress tests of recent factual-geometry proposals,
 reporting all gate passes and failures upfront:
@@ -69,14 +75,16 @@ reporting all gate passes and failures upfront:
   Without a donor model, a 192--384\,KB mid-layer LoRA adapter trained on 25 dark-memory mistakes
   unlocks \textbf{32.3--36.3/100} unseen dark memories on \texttt{Qwen2.5-3B} and
   \textbf{46.0--49.0/100} on \texttt{Granite-3.1-2B} (3-seed means; $+18.3$ to $+24.3$\,pp above
-  the \texttt{flipped}-label control on 6/6 arms per model). Mid-layer edits ($22$--$38\%$ depth)
+  the \texttt{flipped}-label control for mid-layer LoRA, while all 6/6 arms per model exceed
+  \texttt{flipped}, ranging $+7.0$ to $+30.0$\,pp). Mid-layer edits ($22$--$38\%$ depth)
   break fewer retained facts than late-layer edits ($78$--$100\%$) on \textbf{11/12} paired
   model$\times$arm$\times$seed runs (\textbf{6/6} for LoRA: $+3.3\pm 2.5$ vs.\ $+12.7\pm 3.8$ on
   Qwen; $+7.3\pm 3.1$ vs.\ $+12.7\pm 5.0$ on Granite; $5/6$ for Cayley, missing strict 3/3 on
-  Granite). However, late layers consistently fix more dark memories on \texttt{Qwen2.5-3B}
-  ($52.0\pm 6.9$ vs.\ $32.3\pm 10.0$), and our unregularized Chantless-style STE late-FFN switch
-  baseline (\texttt{CH-1}) fixed 66/100 only by zeroing \textbf{31.4\%} (27,650) of late FFN rows,
-  collapsing WikiText-2 fluency ($\KL=0.430$\,nats, top-1 $70.2\%$).
+  Granite). Conversely, late layers edit harder---achieving larger answer-specific margins above
+  \texttt{flipped} on both models ($+25.0$ to $+30.0$\,pp) and fixing more dark memories on
+  \texttt{Qwen2.5-3B} ($52.0\pm 6.9$ vs.\ $32.3\pm 10.0$). Our unregularized Chantless-style STE
+  late-FFN switch baseline (\texttt{CH-1}) fixed 66/100 only by zeroing \textbf{31.4\%} (27,650) of
+  late FFN rows, collapsing WikiText-2 fluency ($\KL=0.430$\,nats, top-1 $70.2\%$).
   \item \textbf{Cross-model gauge alignment (\texttt{PK-1}):} At $N_{\text{train}}=425$--$468 < d=2048$,
   \texttt{PK-1} \textbf{failed} both its supervised replication gate ($2/4$ pairs $\ge 0.50\times$
   self-swap) and its shell-scaling gate ($2/4$ Frobenius $>$ least-squares). Nonetheless, a
@@ -97,20 +105,21 @@ checks.
 
 Targeted factual editing in pretrained transformers faces a sharp geometric trade-off: an adapter
 must move the residual stream decisively on target factual prompts while leaving both unrelated
-facts and general open-ended text untouched. Because pre-norm transformers with RMSNorm concentrate
-residual states near a roughly norm-stabilized hypersphere, a natural architectural hypothesis is
-that \emph{exact orthogonal} updates---implemented via low-rank skew-symmetric Cayley
+facts and general open-ended text untouched. Because pre-norm transformers apply RMSNorm to
+sublayer inputs, a common architectural intuition is that \emph{exact orthogonal}
+updates---implemented via low-rank skew-symmetric Cayley
 maps~\citep{qiu2023controlling,liu2024boft}---should protect off-task fluency better than
-unconstrained low-rank adapters (LoRA)~\citep{hu2022lora} by eliminating radial distortion.
-
-We tested this hypothesis directly and found that it fails for a clean, general algebraic reason:
-\textbf{antisymmetric recoil} (\Cref{prop:recoil}). In high dimension ($d=2048$, $r\in\{2,4,8\}$),
-an unconstrained low-rank residual update $\Delta h = B A^\top h$ already places $>99.89\%$ of its
-update energy tangentially on the hypersphere ($E_{\mathrm{rad}} = 0.04$--$0.11\%$), leaving almost
-no radial distortion for an orthogonality constraint to remove. Enforcing skew-symmetry
-($S = UV^\top - VU^\top$) instead locks the write subspace $V$ back into the read subspace through
-the mandatory conjugate term $-U(V^\top h)$. Any off-task token with nonzero projection onto the
-write subspace $V$ suffers an unrequested rotation along $-U$.
+unconstrained low-rank adapters (LoRA)~\citep{hu2022lora} by preventing radial norm distortion.
+In practice, however, residual states occupy the interior of a high-dimensional bounded ball rather
+than a strict constant-radius sphere, and we find that exact Cayley orthogonality backfires for a
+clean, general algebraic reason: \textbf{antisymmetric recoil} (\Cref{prop:recoil}). In high
+dimension ($d=2048$, $r\in\{2,4,8\}$), an unconstrained low-rank residual update
+$\Delta h = B A^\top h$ already places $>99.89\%$ of its update energy orthogonal to the current
+state $h$ ($E_{\mathrm{rad}} = 0.04$--$0.11\%$), leaving almost no radial distortion for an
+orthogonality constraint to remove. Enforcing skew-symmetry ($S = UV^\top - VU^\top$) instead
+couples the write subspace back into the read subspace through a mandatory conjugate recoil term,
+degrading the cross-layer replay suppression that unconstrained LoRA achieves and inflating
+off-task WikiText-2 KL well beyond pure angle scaling (\texttt{CH-1d}).
 
 A critical confounder must be ruled out before attributing this penalty to antisymmetry: a rank-$r$
 skew-symmetric map touches a $2r$-dimensional active input subspace ($\mathrm{col}(U)\oplus\mathrm{col}(V)$),
@@ -394,16 +403,105 @@ confirm \texttt{ANTISYMMETRIC\_RECOIL\_CONFIRMED} on both model families:
   both models ($32.3\to 36.3$ Qwen; $46.0\to 49.0$ Granite). Extra unconstrained rank gives KL
   replay more nullspace freedom; skew-symmetry removes that freedom.
   \item \textbf{Direct algebraic confirmation of \eqref{eq:recoil}:} Across all 6 Cayley arms
-  (\Cref{fig:recoil}(c)), the conjugate recoil norm $\nu_{\mathrm{recoil}}=\|U(V^\top h)\|/\|h\|$
-  nearly equals the intended write norm $\nu_{\mathrm{write}}=\|V(U^\top h)\|/\|h\|$ on WikiText-2
-  ($2.16\%$ vs.\ $2.06\%$, balance $0.955\pm 0.022$ on Qwen \texttt{mid\_cayley\_r4}; $2.15\%$ vs.\
-  $2.12\%$, balance $0.925\pm 0.063$ on Granite \texttt{mid\_cayley\_r4}). Meanwhile, unconstrained
-  LoRA keeps $E_{\mathrm{rad}}^{\mathrm{WT}} = 0.04$--$0.11\%$ ($>99.89\%$ tangential) across all
-  ranks and depths.
+  (\Cref{fig:recoil}(c)), the two linear-order Cayley terms $\|V(U^\top h)\|/\|h\|$ and
+  $\|U(V^\top h)\|/\|h\|$ have nearly identical magnitudes on WikiText-2
+  ($2.06\%$ vs.\ $2.16\%$, balance $0.955\pm 0.022$ on Qwen \texttt{mid\_cayley\_r4}; $2.12\%$ vs.\
+  $2.15\%$, balance $0.925\pm 0.063$ on Granite \texttt{mid\_cayley\_r4}). Meanwhile, unconstrained
+  LoRA keeps $E_{\mathrm{rad}}^{\mathrm{WT}} = 0.04$--$0.11\%$ ($>99.89\%$ orthogonal to $h$) across
+  all ranks and depths.
 \end{enumerate}
 
+\subsection{Why KL Rises Faster Than Angle: Replay-Suppression Loss and Causal Term Ablation (\texttt{CH-1d})}
+\label{sec:ch1d}
+
+A sharper puzzle sits inside \Cref{tab:recoil}: WikiText-2 KL rises substantially faster than
+quadratic angle scaling ($\theta_{\mathrm{WT}}^2$) alone would predict. At $d_{\mathrm{act}}=4$ on
+\texttt{Qwen2.5-3B}, \texttt{mid\_cayley\_r2} increases $\theta_{\mathrm{WT}}$ by only $1.21\times$
+(predicting $1.46\times$ KL under isotropic $\theta^2$ scaling), yet actual KL jumps
+$\mathbf{2.88\times}$---meaning \textbf{KL per squared degree ($\KL/\theta_{\mathrm{WT}}^2$) doubles}
+($6.00\pm 1.19$ vs.\ $3.00\pm 0.38 \times 10^{-3}$\,nats/deg$^2$; per-seed ratio
+$\mathbf{2.06\pm 0.69\times}$, higher on 3/3 seeds). The same excess persists at $d_{\mathrm{act}}=8$
+on Qwen ($1.18\pm 0.07\times$, 3/3 seeds) and $d_{\mathrm{act}}=4$ on Granite ($1.13\pm 0.06\times$,
+3/3 seeds), whereas doubling unconstrained LoRA rank ($r:4\to 8$) \emph{lowers} $\KL/\theta_{\mathrm{WT}}^2$
+on 6/6 seeds ($\mathbf{0.84\pm 0.08\times}$ Qwen; $\mathbf{0.81\pm 0.09\times}$ Granite).
+
+Two competing explanations could produce higher $\KL/\theta^2$: (H1)~the learned subspaces
+$\mathrm{col}(U),\mathrm{col}(V)$ have much higher raw isotropic logit sensitivity than random
+directions, or (H2)~KL replay normally achieves large cross-layer/token-coordinated suppression in
+unconstrained LoRA, and skew-symmetric coupling breaks that suppression by binding a dead-weight
+conjugate term to the working edit. To distinguish (H1) from (H2), we ran a 3-seed follow-up
+diagnostic (\texttt{CH-1d}) on all four mid-layer arms across both models using two direct causal
+probes on held-out WikiText-2:
+\begin{enumerate}
+  \item \textbf{Fixed-norm directional logit sensitivity ($\varepsilon = 0.025 \approx 1.43^\circ$):}
+  We inject equal-norm random isotropic kicks strictly inside orthonormalized bases of each learned
+  subspace ($Q_U, Q_V$ for Cayley; $Q_A, Q_B$ for LoRA) vs.\ a matched-rank random orthogonal
+  subspace $Q_{\mathrm{rand}} \perp$ the adapter.
+  \item \textbf{Exact causal term ablation on trained Cayley ($U$ initialized at $0$, $V$ random):}
+  We evaluate the exact same trained $(U, V)$ weights under four forward modes on both WikiText-2
+  and \texttt{eval\_unseen\_dark}: full Woodbury Cayley, linearized both terms
+  $h + V(U^\top h) - U(V^\top h)$, primary working edit only $h - U(V^\top h)$, and conjugate
+  recoil only $h + V(U^\top h)$.
+\end{enumerate}
+
+\begin{table}[t]
+\centering
+\caption{\textbf{\texttt{CH-1d} directional logit sensitivity ($\varepsilon=0.025\approx 1.43^\circ$)
+and exact Cayley causal term ablation (3 seeds, mean $\pm$ SD).}
+(Left)~Isotropic sensitivity along learned subspaces is only $1.04$--$1.20\times$ random, whereas
+uncoordinated $1.43^\circ$ kicks cause $38.5$--$50.3\times 10^{-3}$\,nats KL ($\sim 5$--$8\times$
+worse per deg$^2$ than trained LoRA).
+(Right)~In trained Cayley ($U_0=0, V_0\sim\mathcal{N}$), the working term $-U(V^\top h)$ drives
+66--81\% of unseen dark fixes, while the conjugate recoil term $+V(U^\top h)$ fixes only 6--7/100
+yet alone inflicts $7.7$--$17.6\times 10^{-3}$\,nats WikiText-2 KL.}
+\label{tab:ch1d}
+\footnotesize
+\setlength{\tabcolsep}{3.0pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lcccc|cccc@{}}
+\toprule
+& \multicolumn{4}{c|}{Fixed-norm sensitivity ($\varepsilon=0.025$, KL $\times 10^{-3}$)} & \multicolumn{4}{c}{Cayley causal term ablation: Dark (/100) / WT KL ($\times 10^{-3}$)} \\
+Model / Arm & $Q_{U/A}$ & $Q_{V/B}$ & $Q_{\mathrm{rand}}$ & $\frac{Q_{U/B}}{Q_{\mathrm{rand}}}$ & Full Cayley & Linear both & Working $-U(V^\top h)$ & Recoil $+V(U^\top h)$ \\
+\midrule
+\textbf{Qwen} \texttt{mid\_lora\_r4}   & $42.6\pm 2.2$ & $41.6\pm 1.8$ & $38.5\pm 1.3$ & $1.08\times$ & --- & --- & --- & --- \\
+\textbf{Qwen} \texttt{mid\_cayley\_r2} & $41.9\pm 3.1$ & $41.4\pm 3.6$ & $39.3\pm 0.7$ & $1.07\times$ & $27.7$ / $15.05$ & $28.7$ / $16.63$ & $\mathbf{21.0}$ / $14.01$ & $\mathbf{6.3}$ / $\mathbf{17.62}$ \\
+\textbf{Qwen} \texttt{mid\_lora\_r8}   & $41.8\pm 1.8$ & $45.5\pm 3.5$ & $39.2\pm 0.6$ & $1.16\times$ & --- & --- & --- & --- \\
+\textbf{Qwen} \texttt{mid\_cayley\_r4} & $41.5\pm 1.2$ & $40.4\pm 1.4$ & $38.8\pm 0.7$ & $1.07\times$ & $30.0$ / $8.89$ & $28.7$ / $9.68$ & $\mathbf{19.7}$ / $7.06$ & $\mathbf{7.0}$ / $\mathbf{7.71}$ \\
+\midrule
+\textbf{Granite} \texttt{mid\_lora\_r4}   & $56.6\pm 1.0$ & $59.2\pm 1.8$ & $49.3\pm 0.6$ & $1.20\times$ & --- & --- & --- & --- \\
+\textbf{Granite} \texttt{mid\_cayley\_r2} & $56.0\pm 2.1$ & $55.1\pm 0.8$ & $49.9\pm 1.7$ & $1.12\times$ & $45.0$ / $20.32$ & $49.3$ / $24.48$ & $\mathbf{36.3}$ / $16.99$ & $\mathbf{6.7}$ / $\mathbf{15.15}$ \\
+\textbf{Granite} \texttt{mid\_lora\_r8}   & $55.3\pm 1.3$ & $59.1\pm 3.2$ & $50.3\pm 1.2$ & $1.18\times$ & --- & --- & --- & --- \\
+\textbf{Granite} \texttt{mid\_cayley\_r4} & $58.4\pm 2.5$ & $54.9\pm 2.9$ & $50.0\pm 0.4$ & $1.17\times$ & $46.0$ / $15.19$ & $52.3$ / $18.06$ & $\mathbf{34.3}$ / $11.31$ & $\mathbf{6.3}$ / $\mathbf{16.68}$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\Cref{tab:ch1d} resolves the mechanism decisively in favor of \textbf{(H2) replay-suppression
+degradation by dead-weight conjugate recoil}:
+\begin{itemize}
+  \item \textbf{Raw subspace sensitivity is only a minor factor ($1.04$--$1.20\times$):} At fixed
+  $\varepsilon = 0.025$ ($\approx 1.43^\circ$), perturbing isotropically along $Q_U, Q_V, Q_A, Q_B$
+  increases KL by only $4$--$20\%$ over random directions—far too small to explain a $2.06\times$
+  jump in $\KL/\theta^2$. Critically, an \emph{uncoordinated} $1.43^\circ$ kick even inside
+  $Q_{\mathrm{rand}}$ yields $38.5$--$50.3\times 10^{-3}$\,nats KL ($\KL/\theta^2 \approx 19$--$24\times 10^{-3}$),
+  whereas actual trained \texttt{mid\_lora} achieves $2.50$--$5.66\times 10^{-3}$\,nats/deg$^2$---a
+  \textbf{4.3--7.6$\times$ suppression} learned by KL replay via coordinated cross-layer
+  cancellation.
+  \item \textbf{Causal ablation isolates dead-weight recoil:} Because $U$ initializes at $0$ (like
+  LoRA's $B$) while $V$ initializes randomly (like LoRA's $A$), $-U(V^\top h)$ performs
+  \textbf{66--81\%} of full Cayley's unseen dark fixes ($19.7$--$36.3/100$), while its skew-symmetric
+  conjugate $+V(U^\top h)$ fixes only $\mathbf{6.3}$--$\mathbf{7.0/100}$ (at or below the
+  \texttt{shuffled} baseline). Yet that nearly useless conjugate term \emph{alone} inflicts
+  $\mathbf{7.71}$--$\mathbf{17.62\times 10^{-3}}$\,nats of WikiText-2 KL ($\KL/\theta^2 = 5.07$--$11.16\times 10^{-3}$),
+  matching or exceeding the entire working edit term. Notably, full Cayley KL is \emph{smaller} than
+  the sum of its two halves ($15.05$ vs.\ $14.01 + 17.62$ on Qwen $r=2$; $15.19$ vs.\ $11.31 + 16.68$
+  on Granite $r=4$), showing that KL replay is forced to spend capacity partially canceling the
+  dead-weight recoil term against the working edit—degrading LoRA's $5$--$8\times$ replay
+  suppression, most severely when rank is tight ($r=2$).
+\end{itemize}
+
 \begin{remark}[Non-recoil tangential adapters]
-\Cref{prop:recoil} implies that if strict first-order tangentiality is desired \emph{without}
+\Cref{prop:recoil} implies that if strict first-order orthogonality to $h$ is desired \emph{without}
 antisymmetric recoil, the right constraint is not skew-symmetry ($S^\top = -S$), but an
 \textbf{asymmetric orthogonal-read/write adapter} $\Delta h = B(A^\top h)$ with $B^\top A = 0$,
 which keeps read ($\mathrm{col}(A)$) and write ($\mathrm{col}(B)$) decoupled while eliminating
@@ -531,23 +629,28 @@ Three multi-seed conclusions solidify from \Cref{tab:ch1c} and \Cref{fig:ch1c}:
   Simultaneously, \texttt{flipped} alone fixes $14$--$26/100$ dark memories, proving that any
   evaluation omitting a same-relation \texttt{flipped} baseline substantially overstates
   answer-specific factual recall repair.
-  \item \textbf{Mid-layer LoRA reduces collateral damage on 6/6 seeds, while fix-count vs.\
-  retention remains family-dependent:} Moving rank-4 LoRA from late layers to the mid key zone
-  cuts extra broken retained facts on \textbf{3/3 seeds} on Qwen ($+12.7\pm 3.8 \to +3.3\pm 2.5$,
-  a $3.8\times$ reduction; $97.1\pm 0.5\%$ retained) and \textbf{3/3 seeds} on Granite
-  ($+12.7\pm 5.0 \to +7.3\pm 3.1$, and $+5.0\pm 5.0$ at $r=8$), while cutting Granite WikiText-2 KL
-  by $2.6\times$ ($0.02325\to 0.00889$). For Cayley, mid beats late on $3/3$ seeds on Qwen
-  ($+4.7\pm 2.1$ vs.\ $+13.0\pm 1.0$) and $2/3$ seeds on Granite ($+7.3\pm 6.8$ vs.\ $+10.7\pm 4.9$;
-  seed 43 had $15$ vs.\ $13$), giving \textbf{11/12} paired collateral wins overall. Yet on
-  \texttt{Qwen2.5-3B}, late layers fix substantially more dark memories ($52.0\pm 6.9$ vs.\
-  $32.3\pm 10.0$ for $r=4$, $36.3\pm 12.9$ for $r=8$) across all 3 seeds, confirming a genuine
-  family-dependent trade-off between recall yield and collateral safety.
-  \item \textbf{Multi-seed replication resolves single-seed noise:} On Qwen \texttt{mid\_lora\_r8},
-  WikiText-2 top-1 agreement reaches $96.29\pm 0.13\%$ (passing the $96\%$ bar on 3/3 seeds) with
-  the lowest KL in the entire study ($0.00481\pm 0.00034$), while Granite \texttt{mid\_lora\_r8}
-  achieves the highest Granite fix count ($49.0\pm 4.6$) and lowest Granite collateral damage
-  ($+5.0\pm 5.0$). By contrast, Cayley arms trail rank-matched and dimension-matched LoRA on
-  WikiText-2 KL and top-1 agreement across every seed on both models.
+  \item \textbf{Late layers edit harder, mid layers edit cleaner:} Moving rank-4 LoRA from late
+  layers to the mid key zone cuts extra broken retained facts on \textbf{3/3 seeds} on Qwen
+  ($+12.7\pm 3.8 \to +3.3\pm 2.5$, a $3.8\times$ reduction; $97.1\pm 0.5\%$ retained) and
+  \textbf{3/3 seeds} on Granite ($+12.7\pm 5.0 \to +7.3\pm 3.1$, and $+5.0\pm 5.0$ at $r=8$), while
+  cutting Granite WikiText-2 KL by $2.6\times$ ($0.02325\to 0.00889$). For Cayley, mid beats late on
+  $3/3$ seeds on Qwen ($+4.7\pm 2.1$ vs.\ $+13.0\pm 1.0$) and $2/3$ seeds on Granite ($+7.3\pm 6.8$
+  vs.\ $+10.7\pm 4.9$; seed 43 had $15$ vs.\ $13$), giving \textbf{11/12} paired collateral wins
+  overall. Conversely, late layers are more answer-specific on \emph{both} models
+  ($\Delta_{\mathrm{flp}} = +25.0$ to $+30.0$\,pp vs.\ $+18.3$ to $+24.3$\,pp for mid-layer LoRA)
+  and fix substantially more dark memories on \texttt{Qwen2.5-3B} ($52.0\pm 6.9$ vs.\
+  $32.3\pm 10.0$ for $r=4$, $36.3\pm 12.9$ for $r=8$) across all 3 seeds. Thus the mid-layer
+  advantage is specifically about lower collateral damage, not higher recall yield.
+  \item \textbf{Multi-seed replication and comparison to earlier \texttt{CH-1b} bars:} On Qwen
+  \texttt{mid\_lora\_r8}, WikiText-2 top-1 agreement reaches $96.29\pm 0.13\%$ (passing the $96\%$
+  bar on 3/3 seeds) with the lowest KL in the study ($0.00481\pm 0.00034$), while Granite
+  \texttt{mid\_lora\_r8} achieves the highest Granite fix count ($49.0\pm 4.6$) and lowest Granite
+  collateral damage ($+5.0\pm 5.0$). Note, however, that Granite \texttt{mid\_lora\_r4} sits at
+  $95.7\pm 0.3\%$ retained accuracy and $95.0\pm 0.6\%$ WikiText-2 top-1 agreement
+  (\texttt{mid\_lora\_r8}: $96.4\pm 1.0\%$ and $95.0\pm 0.5\%$)---still below the stricter $97\%$
+  retention and $96\%$ top-1 thresholds from \texttt{CH-1b} (which \texttt{CH-1c} did not gate on).
+  By contrast, Cayley arms trail rank-matched and dimension-matched LoRA on WikiText-2 KL and top-1
+  agreement across every seed on both models.
 \end{enumerate}
 
 %==============================================================================
@@ -646,21 +749,25 @@ Taken together, \texttt{CH-1c}, \texttt{CH-1}/\texttt{CH-1b}, and \texttt{PK-1} 
 bulletproof geometric mechanism for low-rank editing and deliver a candid audit of two recent
 factual-geometry proposals:
 \begin{enumerate}
-  \item \textbf{Antisymmetric recoil is genuine, not a rank artifact:} Pre-registered
-  matched-footprint controls across 3 seeds and 2 model families (\texttt{CH-1c}, commit
-  \texttt{879dbbd}) rule out the $2r$-vs.-$r$ active-rank alternative. Doubling unconstrained LoRA
-  rank ($r:4\to 8$) leaves WikiText-2 KL flat or lower ($0.92$--$1.07\times$), whereas skew-symmetric
-  Cayley rotations inflate KL by \textbf{1.60--2.88$\times$} and off-task rotation by
-  \textbf{1.21--1.42$\times$} at both $d_{\mathrm{act}}=4$ and $d_{\mathrm{act}}=8$, with directly
-  measured conjugate recoil $\|U(V^\top h)\|\approx\|V(U^\top h)\|$ (balance $0.86$--$0.96$).
-  Because unconstrained low-rank LoRA is already $99.9\%$ tangential in high dimension, explicit
-  Cayley orthogonality pays a pure recoil tax with no fluency benefit.
-  \item \textbf{Depth trade-offs and controls in self-repair:} Across 3 seeds, donor-free mid-layer
-  LoRA unlocks $32$--$49/100$ unseen dark memories ($+18$ to $+24$\,pp above \texttt{flipped}) and
-  cuts collateral factual damage relative to late layers on 6/6 LoRA seeds (11/12 overall including
-  Cayley). Yet late layers consistently unlock more dark memories on \texttt{Qwen2.5-3B}
-  ($52.0\pm 6.9$ vs.\ $32.3\pm 10.0$), and \texttt{flipped} alone recovers $14$--$26/100$ facts,
-  making same-relation label-flip controls essential.
+  \item \textbf{Antisymmetric recoil is genuine, not a rank artifact---and degrades replay
+  suppression (\texttt{CH-1c}, \texttt{CH-1d}):} Pre-registered matched-footprint controls across 3
+  seeds and 2 model families (\texttt{CH-1c}, commit \texttt{879dbbd}) rule out the $2r$-vs.-$r$
+  active-rank alternative. Doubling unconstrained LoRA rank ($r:4\to 8$) leaves WikiText-2 KL flat
+  or lower ($0.92$--$1.07\times$) and reduces $\KL/\theta_{\mathrm{WT}}^2$ ($0.81$--$0.84\times$),
+  whereas skew-symmetric Cayley rotations inflate KL by \textbf{1.60--2.88$\times$} and off-task
+  rotation by \textbf{1.21--1.42$\times$} at both $d_{\mathrm{act}}=4$ and $d_{\mathrm{act}}=8$.
+  Causal term ablation (\texttt{CH-1d}) pinpoints why KL rises faster than $\theta^2$: raw
+  subspace sensitivity is only $1.04$--$1.20\times$ random, but the mandatory conjugate term
+  $+V(U^\top h)$ contributes almost zero factual repairs ($6.3$--$7.0/100$) while inflicting
+  $7.7$--$17.6\times 10^{-3}$\,nats of WikiText-2 KL alone, eroding the $4.3$--$7.6\times$
+  cross-layer replay suppression that unconstrained LoRA achieves.
+  \item \textbf{Late layers edit harder, mid layers edit cleaner:} Across 3 seeds, donor-free
+  mid-layer LoRA unlocks $32$--$49/100$ unseen dark memories ($+18$ to $+24$\,pp above
+  \texttt{flipped}) and cuts collateral factual damage relative to late layers on 6/6 LoRA seeds
+  (11/12 overall including Cayley). Conversely, late layers achieve larger answer-specific margins
+  over \texttt{flipped} on both models ($+25$ to $+30$\,pp) and unlock far more dark memories on
+  \texttt{Qwen2.5-3B} ($52.0\pm 6.9$ vs.\ $32.3\pm 10.0$), while \texttt{flipped} alone recovers
+  $14$--$26/100$ facts, making same-relation label-flip controls essential.
   \item \textbf{Methodological lesson from blind \texttt{empty} controls:} Verifying
   $\KL_{\text{empty}}=0$ caught a bf16 batch-mismatch + constant-AdamW artifact in \texttt{CH-1}
   that broke 11--19 facts at zero lesson loss and skewed Cayley vs.\ LoRA comparisons before we
@@ -689,12 +796,14 @@ factual-geometry proposals:
 \end{itemize}
 
 \paragraph{Conclusion.}
-For low-rank surgical editing in high-dimensional residual streams, unconstrained asymmetric LoRA
-is already $99.9\%$ tangential on the hypersphere, whereas skew-symmetric Cayley orthogonality
-incurs an intrinsic \emph{antisymmetric recoil} tax ($1.60$--$2.88\times$ off-task KL even at
-matched active input dimension and half the parameter budget). Decoupling read and write subspaces
-in mid-layer asymmetric (or $B^\top A=0$ non-recoil) updates therefore provides a cleaner geometric
-primitive for factual self-repair than exact orthogonal rotations.
+For low-rank surgical editing in high-dimensional residual streams (which occupy a bounded ball
+rather than a strict sphere), unconstrained asymmetric LoRA is already $99.9\%$ orthogonal to $h$
+and achieves $4.3$--$7.6\times$ cross-layer replay suppression on off-task text. Skew-symmetric
+Cayley orthogonality instead binds a dead-weight conjugate recoil term to the working edit,
+inflating off-task KL by $1.60$--$2.88\times$ even at matched active input dimension and half the
+parameter budget. Decoupling read and write subspaces in asymmetric (or $B^\top A=0$ non-recoil)
+adapters therefore provides a cleaner geometric primitive for factual self-repair than exact
+orthogonal rotations.
 
 \bibliographystyle{plainnat}
 \bibliography{refs}
