@@ -9,7 +9,7 @@
 
 ## Summary
 
-Orthogonal parameterizations such as skew-symmetric Cayley rotations are widely motivated as norm-preserving alternatives to LoRA for protecting pretrained geometry during targeted edits. Across three open-weight base models from two families (`Qwen2.5-1.5B`, `Qwen2.5-3B`, and `ibm-granite/granite-3.1-2b-base`), we find the opposite for surgical factual editing—and prove why via a **publicly pre-registered matched-footprint, 3-seed control (`CH-1c`, commit [`879dbbd`](https://github.com/textureai/keyzone-repair/tree/precommit-ch1c), tag `precommit-ch1c`, pushed strictly prior to GPU launch)**:
+Orthogonal parameterizations such as skew-symmetric Cayley rotations are widely motivated as norm-preserving alternatives to LoRA for protecting pretrained geometry during targeted edits. Across three open-weight base models from two families (`Qwen2.5-1.5B`, `Qwen2.5-3B`, and `ibm-granite/granite-3.1-2b-base`), we find the opposite for surgical factual editing—and prove why via a **publicly pre-registered matched-footprint, 3-seed control (`CH-1c`, commit [`879dbbd`](https://github.com/textureai/antisymmetric-recoil/tree/precommit-ch1c), tag `precommit-ch1c`, pushed strictly prior to GPU launch)**:
 
 ### Headline Findings & Upfront Gate Outcomes (Including Failures)
 
@@ -110,7 +110,7 @@ cd paper && latexmk -pdf main.tex
   author       = {D'Onofrio, Anthony},
   year         = {2026},
   month        = nov,
-  howpublished = {\url{https://github.com/textureai/keyzone-repair}},
+  howpublished = {\url{https://github.com/textureai/antisymmetric-recoil}},
   note         = {Texture / LUNICITY AI}
 }
 ```
